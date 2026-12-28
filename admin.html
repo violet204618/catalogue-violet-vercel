@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — Catalogue Violet</title>
+  <style>
+    :root {
+      --bg: #f6f4fa;
+      --card: #ffffff;
+      --text: #1c1926;
+      --muted: #675f7a;
+      --primary: #4f46e5;
+      --border: #e5dff2;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 980px; margin: 28px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .login-box { max-width: 440px; margin: 60px auto; }
+    h1, h2 { margin-top: 0; }
+    label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #475569; }
+    button.danger { background: var(--danger); padding: 7px 11px; font-size: 13px; }
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .msg { margin-top: 12px; font-size: 14px; }
+    .err { color: var(--danger); }
+    .ok { color: var(--ok); }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; font-size: 14px; }
+    .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+    .price-edit { width: 95px; padding: 6px 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="loginSection" class="card login-box">
+      <h1>دخول الإدارة — Violet</h1>
+      <form id="loginForm">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" required value="fayziviolet@gmail.com" />
+
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" required />
+
+        <div style="margin-top: 16px;">
+          <button type="submit" style="width: 100%;">دخول</button>
+        </div>
+        <div id="loginMsg" class="msg err"></div>
+      </form>
+    </section>
+
+    <section id="dashSection" class="hidden">
+      <div class="card row">
+        <div>
+          <h1 style="margin:0;">إدارة Catalogue Violet</h1>
+          <small id="userEmail" style="color:var(--muted);"></small>
+        </div>
+        <div class="row">
+          <a href="/" target="_blank" style="text-decoration:none; color:var(--primary); font-weight:700;">فتح نسخة الكليان ↗</a>
+          <button id="logoutBtn" class="secondary" type="button">خروج</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>إضافة منتج جديد</h2>
+        <form id="productForm">
+          <label for="name">اسم المنتج</label>
+          <input id="name" type="text" required />
+
+          <label for="category">القسم</label>
+          <select id="category" required>
+            <option value="skincare">skincare</option>
+            <option value="perfumes">perfumes</option>
+            <option value="makeup">makeup</option>
+          </select>
+
+          <label for="price">الثمن (DH)</label>
+          <input id="price" type="number" step="0.01" required />
+
+          <label for="description">الوصف</label>
+          <textarea id="description" rows="2"></textarea>
+
+          <label for="imageFile">صورة المنتج</label>
+          <input id="imageFile" type="file" accept="image/*" />
+
+          <div style="margin-top: 16px;">
+            <button type="submit">حفظ المنتج</button>
+          </div>
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>تعديل الأثمنة والمنتجات</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>الاسم</th>
+                <th>القسم</th>
+                <th>الثمن (DH)</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = "/sb";
+    const API_KEY = "sb_publishable_5lh1Os_CnZ408G1VmITxUg_RDTuE-BH";
+    const BUCKET = "product-images";
+    const SESSION_KEY = "violet_admin_session";
+
+    const loginSection = document.getElementById("loginSection");
+    const dashSection = document.getElementById("dashSection");
+    const loginForm = document.getElementById("loginForm");
+    const loginMsg = document.getElementById("loginMsg");
+    const userEmail = document.getElementById("userEmail");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const productForm = document.getElementById("productForm");
+    const formMsg = document.getElementById("formMsg");
+    const productsBody = document.getElementById("productsBody");
+
+    function getSession() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function setSession(data) {
+      if (data) localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    function authHeaders(extra = {}) {
+      const s = getSession();
+      const token = s?.access_token || API_KEY;
+      return {
+        apikey: API_KEY,
+        Authorization: `Bearer ${token}`,
+        ...extra
+      };
+    }
+
+    function resolveImageUrl(p) {
+      const raw = p.image_url || p.image_path || "";
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return `${API_BASE}/storage/v1/object/public/${BUCKET}/${raw.replace(/^\/+/, "")}`;
+    }
+
+    async function loadProducts() {
+      const res = await fetch(`${API_BASE}/rest/v1/products?select=*&order=created_at.desc`, {
+        headers: authHeaders()
+      });
+
+      if (!res.ok) {
+        formMsg.className = "msg err";
+        formMsg.textContent = `تعذر جلب المنتجات (${res.status})`;
+        return;
+      }
+
+      const data = await res.json();
+      productsBody.innerHTML = "";
+
+      for (const p of data) {
+        const tr = document.createElement("tr");
+        const imgUrl = resolveImageUrl(p);
+        tr.innerHTML = `
+          <td>${imgUrl ? `<img class="thumb" src="${imgUrl}" alt="" />` : "-"}</td>
+          <td>${p.name || ""}</td>
+          <td>${p.category || ""}</td>
+          <td><input class="price-edit" type="number" step="0.01" value="${p.price ?? 0}" data-price-id="${p.id}" /></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" data-save-id="${p.id}">حفظ الثمن</button>
+            <button class="danger" type="button" data-del-id="${p.id}">حذف</button>
+          </td>
+        `;
+        productsBody.appendChild(tr);
+      }
+    }
+
+    async function syncUI() {
+      const s = getSession();
+      if (s?.access_token) {
+        loginSection.classList.add("hidden");
+        dashSection.classList.remove("hidden");
+        userEmail.textContent = s.user?.email || "";
+        await loadProducts();
+      } else {
+        dashSection.classList.add("hidden");
+        loginSection.classList.remove("hidden");
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginMsg.textContent = "جاري الدخول...";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            apikey: API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          loginMsg.textContent = `خطأ في الدخول: ${data.error_description || data.msg || res.status}`;
+          return;
+        }
+
+        loginMsg.textContent = "";
+        setSession(data);
+        await syncUI();
+      } catch (err) {
+        loginMsg.textContent = `فشل الاتصال: ${err.message || err}`;
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      setSession(null);
+      syncUI();
+    });
+
+    productForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formMsg.className = "msg";
+      formMsg.textContent = "جاري الحفظ...";
+
+      try {
+        const name = document.getElementById("name").value.trim();
+        const category = document.getElementById("category").value;
+        const price = Number(document.getElementById("price").value);
+        const description = document.getElementById("description").value.trim();
+        const file = document.getElementById("imageFile").files[0];
+
+        let imagePath = null;
+        if (file) {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+          const upRes = await fetch(`${API_BASE}/storage/v1/object/${BUCKET}/${fileName}`, {
+            method: "POST",
+            headers: authHeaders({
+              "Content-Type": file.type || "application/octet-stream",
+              "x-upsert": "false"
+            }),
+            body: file
+          });
+
+          if (!upRes.ok) {
+            const errTxt = await upRes.text();
+            throw new Error(`فشل رفع الصورة: ${errTxt}`);
+          }
+          imagePath = fileName;
+        }
+
+        const insRes = await fetch(`${API_BASE}/rest/v1/products`, {
+          method: "POST",
+          headers: authHeaders({
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          }),
+          body: JSON.stringify([{ name, category, price, description, image_url: imagePath }])
+        });
+
+        if (!insRes.ok) {
+          const errTxt = await insRes.text();
+          throw new Error(`فشل حفظ المنتج: ${errTxt}`);
+        }
+
+        productForm.reset();
+        formMsg.className = "msg ok";
+        formMsg.textContent = "تمت إضافة المنتج بنجاح.";
+        await loadProducts();
+      } catch (err) {
+        formMsg.className = "msg err";
+        formMsg.textContent = err.message || String(err);
+      }
+    });
+
+    productsBody.addEventListener("click", async (e) => {
+      const saveBtn = e.target.closest("button[data-save-id]");
+      if (saveBtn) {
+        const id = saveBtn.dataset.saveId;
+        const input = productsBody.querySelector(`input[data-price-id="${id}"]`);
+        const newPrice = Number(input.value);
+
+        const res = await fetch(`${API_BASE}/rest/v1/products?id=eq.${id}`, {
+          method: "PATCH",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ price: newPrice })
+        });
+
+        if (!res.ok) {
+          formMsg.className = "msg err";
+          formMsg.textContent = "تعذر تحديث الثمن.";
+          return;
+        }
+        formMsg.className = "msg ok";
+        formMsg.textContent = "تم تحديث الثمن بنجاح.";
+        return;
+      }
+
+      const delBtn = e.target.closest("button[data-del-id]");
+      if (delBtn) {
+        const id = delBtn.dataset.delId;
+        const res = await fetch(`${API_BASE}/rest/v1/products?id=eq.${id}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+
+        if (!res.ok) {
+          formMsg.className = "msg err";
+          formMsg.textContent = "تعذر حذف المنتج.";
+          return;
+        }
+        formMsg.className = "msg ok";
+        formMsg.textContent = "تم حذف المنتج.";
+        await loadProducts();
+      }
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>

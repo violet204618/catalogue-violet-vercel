@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogue Violet — الكتالوج</title>
+  <style>
+    :root {
+      --bg: #f6f4fa;
+      --card: #ffffff;
+      --text: #1c1926;
+      --muted: #675f7a;
+      --primary: #6d28d9;
+      --primary-soft: #ede9fe;
+      --border: #e5dff2;
+      --wa: #16a34a;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .cart-pill {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: var(--primary-soft);
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .cat { font-size: 12px; color: var(--primary); font-weight: 700; }
+    .title { font-size: 16px; font-weight: 700; margin: 0; }
+    .desc { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price { font-size: 16px; font-weight: 800; }
+    .add-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: var(--primary); color: #fff; }
+    .status {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .error { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 30, 0.45);
+      display: none;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(390px, 92vw);
+      background: var(--card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 50;
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .cart-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wa-btn {
+      background: var(--wa);
+      color: #fff;
+      border: 0;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .client-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Catalogue Violet</div>
+    <button class="cart-pill" id="openCartBtn" type="button">السلة (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <main class="wrap">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="all">الكل</button>
+      <button class="filter-btn" data-cat="skincare">عناية بالبشرة</button>
+      <button class="filter-btn" data-cat="perfumes">عطور</button>
+      <button class="filter-btn" data-cat="makeup">مكياج</button>
+    </div>
+    <div id="output" class="status">جاري تحميل الكتالوج...</div>
+  </main>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <strong>سلة الطلب</strong>
+      <button id="closeCartBtn" type="button" class="qty-btn">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <input id="clientName" class="client-input" type="text" placeholder="الاسم أو المدينة (اختياري)" />
+    <div style="display:flex; justify-content:space-between; font-weight:800; font-size:17px;">
+      <span>المجموع:</span>
+      <span id="cartTotal">0 DH</span>
+    </div>
+    <button id="sendWaBtn" class="wa-btn" type="button">إرسال الطلب عبر WhatsApp</button>
+  </aside>
+
+  <script>
+    const API_BASE = "/sb";
+    const API_KEY = "sb_publishable_5lh1Os_CnZ408G1VmITxUg_RDTuE-BH";
+    const BUCKET = "product-images";
+    const WHATSAPP_PHONE = "212666464391";
+
+    const output = document.getElementById("output");
+    const filters = document.getElementById("filters");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+
+    let allProducts = [];
+    let currentCat = "all";
+    const cart = new Map();
+
+    function resolveImageUrl(p) {
+      const raw = p.image_url || p.image_path || "";
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return `${API_BASE}/storage/v1/object/public/${BUCKET}/${raw.replace(/^\/+/, "")}`;
+    }
+
+    function toggleCart(open) {
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+    }
+
+    document.getElementById("openCartBtn").onclick = () => toggleCart(true);
+    document.getElementById("closeCartBtn").onclick = () => toggleCart(false);
+    backdrop.onclick = () => toggleCart(false);
+
+    function renderCart() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      cartItemsEl.innerHTML = "";
+
+      if (cart.size === 0) {
+        cartItemsEl.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px;">السلة فارغة حالياً</div>';
+      }
+
+      cart.forEach((item) => {
+        totalQty += item.qty;
+        totalPrice += item.price * item.qty;
+
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:14px;">${item.name}</div>
+            <div style="font-size:13px; color:var(--muted);">${item.price} DH × ${item.qty}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" data-act="dec" data-id="${item.id}" type="button">-</button>
+            <strong>${item.qty}</strong>
+            <button class="qty-btn" data-act="inc" data-id="${item.id}" type="button">+</button>
+          </div>
+        `;
+        cartItemsEl.appendChild(row);
+      });
+
+      cartCountEl.textContent = totalQty;
+      cartTotalEl.textContent = `${totalPrice.toFixed(2)} DH`;
+    }
+
+    cartItemsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const item = cart.get(id);
+      if (!item) return;
+
+      if (btn.dataset.act === "inc") item.qty += 1;
+      if (btn.dataset.act === "dec") {
+        item.qty -= 1;
+        if (item.qty <= 0) cart.delete(id);
+      }
+      renderCart();
+    });
+
+    document.getElementById("sendWaBtn").onclick = () => {
+      if (cart.size === 0) {
+        alert("أضف منتجاً واحداً على الأقل إلى السلة أولاً.");
+        return;
+      }
+      const client = document.getElementById("clientName").value.trim();
+      const lines = ["السلام عليكم، أريد طلب المنتجات التالية من Catalogue Violet:"];
+      let total = 0;
+
+      cart.forEach((item) => {
+        const sub = item.price * item.qty;
+        total += sub;
+        lines.push(`- ${item.name} | الكمية: ${item.qty} | المجموع: ${sub.toFixed(2)} DH`);
+      });
+
+      lines.push(`\nالمجموع الإجمالي: ${total.toFixed(2)} DH`);
+      if (client) lines.push(`الزبون: ${client}`);
+
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    };
+
+    function renderProducts() {
+      const list = currentCat === "all"
+        ? allProducts
+        : allProducts.filter((p) => (p.category || "").toLowerCase() === currentCat);
+
+      if (!list.length) {
+        output.className = "status";
+        output.textContent = "لا توجد منتجات في هذا القسم حالياً.";
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      for (const p of list) {
+        const card = document.createElement("article");
+        card.className = "card";
+        const imgUrl = resolveImageUrl(p);
+
+        card.innerHTML = `
+          ${imgUrl ? `<img src="${imgUrl}" alt="${p.name || ""}" loading="lazy" />` : ""}
+          <div class="card-body">
+            <div class="cat">${p.category || ""}</div>
+            <h2 class="title">${p.name || ""}</h2>
+            <p class="desc">${p.description || ""}</p>
+            <div class="card-foot">
+              <span class="price">${p.price != null ? `${p.price} DH` : ""}</span>
+              <button class="add-btn" type="button">+ أضف للسلة</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".add-btn").onclick = () => {
+          const key = String(p.id);
+          const existing = cart.get(key);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.set(key, {
+              id: key,
+              name: p.name || "منتج",
+              price: Number(p.price || 0),
+              qty: 1
+            });
+          }
+          renderCart();
+          toggleCart(true);
+        };
+
+        grid.appendChild(card);
+      }
+
+      output.className = "";
+      output.replaceChildren(grid);
+    }
+
+    filters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      currentCat = btn.dataset.cat;
+      filters.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderProducts();
+    });
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${API_BASE}/rest/v1/products?select=*&order=created_at.desc`, {
+          headers: {
+            apikey: API_KEY,
+            Authorization: `Bearer ${API_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allProducts = await res.json();
+        renderProducts();
+      } catch (err) {
+        output.className = "status error";
+        output.textContent = `تعذر تحميل الكتالوج: ${err.message || err}`;
+      }
+    }
+
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>
+
