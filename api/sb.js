@@ -10,69 +10,41 @@ export default async function handler(req, res) {
   }
 
   try {
-    const incomingUrl = new URL(req.url, `http://${req.headers.host}`);
-    const rawPath = incomingUrl.searchParams.get("path") || "";
-    incomingUrl.searchParams.delete("path");
-
+    const rawPath = typeof req.query?.path === "string" ? req.query.path : "";
     const cleanPath = "/" + rawPath.replace(/^\/+/, "");
-    const queryString = incomingUrl.searchParams.toString();
-    const targetUrl = `${SUPABASE_ORIGIN}${cleanPath}${queryString ? `?${queryString}` : ""}`;
 
-    const forwardHeaders = {};
-    const allowed = [
-      "apikey",
-      "authorization",
-      "content-type",
-      "accept",
-      "prefer",
-      "range",
-      "x-client-info",
-      "x-upsert"
-    ];
+    const urlObj = new URL(req.url, "https://localhost");
+    urlObj.searchParams.delete("path");
+    const qs = urlObj.searchParams.toString();
 
-    for (const key of allowed) {
-      if (req.headers[key]) {
-        forwardHeaders[key] = req.headers[key];
-      }
+    const targetUrl = `${SUPABASE_ORIGIN}${cleanPath}${qs ? `?${qs}` : ""}`;
+
+    const headers = {};
+    for (const k of ["apikey", "authorization", "content-type", "accept", "prefer", "range", "x-upsert"]) {
+      if (req.headers[k]) headers[k] = req.headers[k];
     }
 
-    let bodyBuffer = undefined;
+    const init = { method: req.method, headers };
     if (req.method !== "GET" && req.method !== "HEAD") {
-      const chunks = [];
-      for await (const chunk of req) {
-        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
-      }
-      if (chunks.length > 0) {
-        bodyBuffer = Buffer.concat(chunks);
+      if (typeof req.body === "string" || Buffer.isBuffer(req.body)) {
+        init.body = req.body;
+      } else if (req.body && typeof req.body === "object") {
+        init.body = JSON.stringify(req.body);
       }
     }
 
-    const upstream = await fetch(targetUrl, {
-      method: req.method,
-      headers: forwardHeaders,
-      body: bodyBuffer
-    });
+    const upstream = await fetch(targetUrl, init);
+    const buf = Buffer.from(await upstream.arrayBuffer());
 
     res.status(upstream.status);
-    upstream.headers.forEach((value, key) => {
-      const lower = key.toLowerCase();
-      if (!["content-encoding", "transfer-encoding", "connection"].includes(lower)) {
-        res.setHeader(key, value);
-      }
-    });
+    const ct = upstream.headers.get("content-type");
+    if (ct) res.setHeader("content-type", ct);
 
-    const arrayBuf = await upstream.arrayBuffer();
-    return res.send(Buffer.from(arrayBuf));
+    return res.send(buf);
   } catch (err) {
     return res.status(502).json({
       error: "Proxy connection failed",
-      details: err?.message || String(err)
+      details: err?.cause?.code || err?.message || String(err)
     });
   }
 }
-
-export const config = {
-  api: {
-    bodyParser: false
-  }
-};
