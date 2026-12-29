@@ -16,6 +16,9 @@
       --border: #e5dff2;
       --wa: #16a34a;
       --wa-dark: #15803d;
+      --price-bg: #dcfce7;
+      --price-border: #86efac;
+      --price-text: #166534;
       --header-bg-img: none;
     }
     * { box-sizing: border-box; }
@@ -139,46 +142,81 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 4px 14px rgba(28, 25, 38, 0.04);
+      box-shadow: 0 6px 18px rgba(28, 25, 38, 0.05);
     }
-    .card img {
+    .img-frame {
       width: 100%;
-      height: 225px;
-      object-fit: cover;
-      background: var(--primary-soft);
+      height: 255px;
+      background: linear-gradient(180deg, #faf8ff 0%, #f1ecfc 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .img-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
       display: block;
     }
     .card-body {
-      padding: 14px;
+      padding: 16px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
       flex: 1;
     }
-    .cat-tag {
-      font-size: 12px;
-      color: var(--primary);
-      font-weight: 700;
+    .title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+      letter-spacing: 0.1px;
+      line-height: 1.35;
     }
-    .title { font-size: 18px; font-weight: 800; margin: 0; }
-    .desc { font-size: 14px; color: var(--muted); margin: 0; }
-    .price-row {
+    .desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .action-row {
       margin-top: auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding-top: 8px;
     }
-    .price { font-size: 18px; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+    .price-box {
+      background: var(--price-bg);
+      color: var(--price-text);
+      border: 1px solid var(--price-border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+    }
     .add-btn {
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      color: #ffffff;
       border: none;
-      border-radius: 11px;
-      padding: 10px 13px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 6px 14px rgba(91, 33, 182, 0.22);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      white-space: nowrap;
     }
+    .add-btn:active { transform: scale(0.97); }
 
     /* Drawer سلة الطلب */
     .backdrop {
@@ -415,13 +453,14 @@
         const price = getPrice(p);
         return `
           <article class="card">
-            ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : `<div style="height:225px;background:#ede9fe;"></div>`}
+            <div class="img-frame">
+              ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : ""}
+            </div>
             <div class="card-body">
-              <div class="cat-tag">${p.category || ""}</div>
               <h3 class="title">${p.name || ""}</h3>
               ${p.description ? `<p class="desc">${p.description}</p>` : ""}
-              <div class="price-row">
-                <span class="price">${price} DH</span>
+              <div class="action-row">
+                <span class="price-box">${price} DH</span>
                 <button class="add-btn" type="button" onclick="addToCart('${p.id}')">+ أضف للسلة</button>
               </div>
             </div>
