@@ -16,6 +16,7 @@
       --border: #e5dff2;
       --wa: #16a34a;
       --wa-dark: #15803d;
+      --header-bg-img: none;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,43 +29,80 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 255, 0.92));
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      background-image: var(--header-bg-img);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.16;
+      filter: blur(6px) saturate(1.15);
+      pointer-events: none;
+      z-index: 0;
+    }
+    header > * {
+      position: relative;
+      z-index: 1;
+    }
+    .brand-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .brand-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(109, 40, 217, 0.28);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.16);
+      flex-shrink: 0;
     }
     .brand {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--primary);
       letter-spacing: -0.2px;
+      white-space: nowrap;
+      line-height: 1.1;
     }
     .cart-btn {
-      flex: 0 1 250px;
-      min-width: 195px;
+      flex: 0 1 235px;
+      min-width: 158px;
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 12px 18px;
-      font-size: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
       box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .cart-btn:active { transform: scale(0.98); }
     .cart-badge {
       background: rgba(255, 255, 255, 0.22);
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
@@ -249,7 +287,10 @@
 </head>
 <body>
   <header>
-    <div class="brand">Catalogue Violet</div>
+    <div class="brand-box">
+      <img id="brandAvatar" class="brand-avatar" alt="Violet Profile" />
+      <div class="brand">Catalogue Violet</div>
+    </div>
     <button id="openCartBtn" class="cart-btn" type="button">
       <span>اطلب الآن عبر الواتساب</span>
       <span class="cart-badge">(<span id="cartCount">0</span>)</span>
@@ -298,6 +339,26 @@
     const API_KEY = "sb_publishable_5lhlOs_CnZ408GlVmITxUg_RDTuE-BH";
     const BUCKET = "product-images";
     const WHATSAPP_NUMBER = "212666464391"; // رقمك أنت ديال WhatsApp بصيغة دولية بلا +
+    const HEADER_PROFILE_IMAGE = ""; // اختياري: حط رابط مباشر لصورة البروفيل/اللوغو ديال Violet
+
+    function applyBrandProfile() {
+      const avatarEl = document.getElementById("brandAvatar");
+      const fallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="60" fill="url(#g)"/>
+          <text x="60" y="74" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="52" font-weight="800">V</text>
+        </svg>`
+      );
+      const src = HEADER_PROFILE_IMAGE.trim() || fallbackSvg;
+      avatarEl.src = src;
+      document.documentElement.style.setProperty("--header-bg-img", `url("${src}")`);
+    }
 
     let allProducts = [];
     let currentCat = "all";
@@ -493,6 +554,7 @@
       if (e.target === cartBackdrop) cartBackdrop.classList.remove("open");
     });
 
+    applyBrandProfile();
     renderCart();
     fetchProducts();
   </script>
