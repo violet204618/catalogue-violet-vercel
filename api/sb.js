@@ -1,4 +1,4 @@
-const SUPABASE_ORIGIN = "https://pszcmqzimwswmypbaxox.supabase.co";
+const SUPABASE_ORIGIN = "https://pszcmqzlmwswmypbaxox.supabase.co";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
