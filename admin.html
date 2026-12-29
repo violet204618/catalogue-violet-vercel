@@ -37,7 +37,6 @@
 </head>
 <body>
   <main class="wrap">
-    <!-- واجهة الدخول -->
     <section id="loginPanel" class="panel">
       <h1>لوحة تحكم Catalogue Violet</h1>
       <div class="row">
@@ -48,7 +47,6 @@
       <div id="authStatus" class="status"></div>
     </section>
 
-    <!-- شريط الجلسة بعد الدخول -->
     <section id="sessionPanel" class="panel hidden">
       <div class="top-session">
         <div>
@@ -59,7 +57,6 @@
       </div>
     </section>
 
-    <!-- قسم المنتجات: زر إضافة منتوج + فورم مطوي حتى الضغط -->
     <section id="productsPanel" class="panel hidden">
       <div class="top-session">
         <h2>إدارة المنتجات</h2>
@@ -97,17 +94,20 @@
       <div id="productsList" class="list"></div>
     </section>
 
-    <!-- قوالب التسويق -->
     <section id="marketingPanel" class="panel hidden">
-      <h2>قوالب تسويق جاهزة (WhatsApp)</h2>
+      <h2>قوالب تسويق وإرسال الرابط (WhatsApp)</h2>
       <div class="templates">
         <button class="btn-soft" type="button" onclick="useTemplate('skincare')">قالب عناية بالبشرة</button>
         <button class="btn-soft" type="button" onclick="useTemplate('parfums')">قالب عطور</button>
         <button class="btn-soft" type="button" onclick="useTemplate('weekend')">عرض نهاية الأسبوع</button>
       </div>
       <input id="promoLogoUrl" type="text" placeholder="رابط اللوغو/البروفيل (اختياري)" />
-      <textarea id="promoText" placeholder="نص الحملة التسويقية..."></textarea>
-      <button id="copyPromoBtn" class="btn-primary" type="button">نسخ رسالة التسويق</button>
+      <textarea id="promoText" placeholder="نص الحملة التسويقية...">✨ اكتشف Catalogue Violet — منتجات أصلية 100% والدفع عند الاستلام:
+https://catalogue-violet-vercel.vercel.app</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="sendPromoWaBtn" class="btn-ok" type="button">إرسال الرابط عبر WhatsApp</button>
+        <button id="copyPromoBtn" class="btn-primary" type="button">نسخ رسالة التسويق</button>
+      </div>
     </section>
   </main>
 
@@ -115,6 +115,7 @@
     const SUPABASE_URL = "https://pszcmqzlmwswmypbaxox.supabase.co";
     const API_KEY = "sb_publishable_5lhlOs_CnZ408GlVmITxUg_RDTuE-BH";
     const BUCKET = "product-images";
+    const CATALOG_URL = "https://catalogue-violet-vercel.vercel.app";
     const SESSION_STORAGE_KEY = "violet_admin_session_v1";
 
     let accessToken = "";
@@ -209,9 +210,9 @@
     });
 
     const TEMPLATES = {
-      skincare: "✨ جديد في Catalogue Violet: تشكيلة عناية بالبشرة أصلية 100%.\nاطلب الآن عبر الكتالوج والدفع عند الاستلام:\nhttps://catalogue-violet-vercel.vercel.app",
-      parfums: "🌸 عطور مختارة بثبات زوين في Catalogue Violet.\nتواصل معنا للطلب والتوصيل السريع:\nhttps://catalogue-violet-vercel.vercel.app",
-      weekend: "🔥 عرض نهاية الأسبوع في Catalogue Violet!\nكميات محدودة — احجز منتجك دابا:\nhttps://catalogue-violet-vercel.vercel.app"
+      skincare: `✨ جديد في Catalogue Violet: تشكيلة عناية بالبشرة أصلية 100%.\nاطلب الآن عبر الكتالوج والدفع عند الاستلام:\n${CATALOG_URL}`,
+      parfums: `🌸 عطور مختارة بثبات زوين في Catalogue Violet.\nتواصل معنا للطلب والتوصيل السريع:\n${CATALOG_URL}`,
+      weekend: `🔥 عرض نهاية الأسبوع في Catalogue Violet!\nكميات محدودة — احجز منتجك دابا:\n${CATALOG_URL}`
     };
 
     window.useTemplate = function(key) {
@@ -219,9 +220,14 @@
       document.getElementById("promoText").value = TEMPLATES[key] + (logo ? `\nLogo: ${logo}` : "");
     };
 
+    document.getElementById("sendPromoWaBtn").addEventListener("click", () => {
+      const txt = (document.getElementById("promoText").value || "").trim() || CATALOG_URL;
+      const url = `https://wa.me/?text=${encodeURIComponent(txt)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
     document.getElementById("copyPromoBtn").addEventListener("click", async () => {
-      const txt = document.getElementById("promoText").value.trim();
-      if (!txt) return;
+      const txt = (document.getElementById("promoText").value || "").trim() || CATALOG_URL;
       await navigator.clipboard.writeText(txt);
       alert("تم نسخ رسالة التسويق.");
     });
@@ -356,7 +362,6 @@
       loadProducts();
     };
 
-    // استعادة الجلسة إلى كانت مفتوحة فـ نفس التبويب
     const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
     if (saved?.accessToken) {
       accessToken = saved.accessToken;
