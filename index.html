@@ -11,9 +11,11 @@
       --text: #1c1926;
       --muted: #675f7a;
       --primary: #6d28d9;
+      --primary-dark: #5b21b6;
       --primary-soft: #ede9fe;
       --border: #e5dff2;
       --wa: #16a34a;
+      --wa-dark: #15803d;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,9 +28,10 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -38,18 +41,34 @@
       font-size: 20px;
       font-weight: 800;
       color: var(--primary);
+      letter-spacing: -0.2px;
     }
     .cart-btn {
-      background: var(--primary);
+      flex: 0 1 250px;
+      min-width: 195px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       border: none;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .cart-btn:active { transform: scale(0.98); }
+    .cart-badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
     .cats {
       display: flex;
       gap: 8px;
@@ -78,14 +97,15 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 4px 14px rgba(28, 25, 38, 0.04);
     }
     .card img {
       width: 100%;
-      height: 220px;
+      height: 225px;
       object-fit: cover;
       background: var(--primary-soft);
       display: block;
@@ -111,13 +131,13 @@
       gap: 8px;
       padding-top: 8px;
     }
-    .price { font-size: 18px; font-weight: 800; }
+    .price { font-size: 18px; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
     .add-btn {
       background: var(--primary-soft);
       color: var(--primary);
       border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -126,64 +146,79 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 10, 30, 0.45);
+      background: rgba(15, 10, 30, 0.5);
       display: none;
       justify-content: flex-end;
       z-index: 50;
     }
     .backdrop.open { display: flex; }
     .drawer {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       height: 100%;
       background: #fff;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       overflow-y: auto;
+      border-radius: 22px 0 0 22px;
     }
     .drawer-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      padding-bottom: 12px;
     }
     .close-btn {
       border: 1px solid var(--border);
       background: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 10px;
+      padding: 7px 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .cart-items { display: grid; gap: 10px; }
     .cart-item {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      background: #fcfbfe;
+    }
+    .item-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: isolate;
     }
     .qty-box { display: flex; align-items: center; gap: 6px; }
     .qty-box button {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
       font-weight: 800;
       cursor: pointer;
     }
-    .checkout-fields { display: grid; gap: 8px; margin-top: 6px; }
+    .checkout-fields { display: grid; gap: 9px; margin-top: 4px; }
     .checkout-fields input {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px 13px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       font-size: 15px;
+      background: #fff;
+    }
+    .checkout-fields input:focus {
+      outline: 2px solid rgba(109, 40, 217, 0.25);
+      border-color: var(--primary);
     }
     .total-row {
       display: flex;
@@ -191,19 +226,23 @@
       align-items: center;
       font-size: 19px;
       font-weight: 800;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
     }
+    .total-val { direction: ltr; unicode-bidi: isolate; }
     .wa-btn {
       width: 100%;
-      background: var(--wa);
+      background: linear-gradient(135deg, var(--wa), var(--wa-dark));
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 13px;
+      border-radius: 14px;
+      padding: 15px;
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
     }
     .msg-err { color: #b91c1c; font-size: 14px; min-height: 18px; }
   </style>
@@ -211,7 +250,10 @@
 <body>
   <header>
     <div class="brand">Catalogue Violet</div>
-    <button id="openCartBtn" class="cart-btn" type="button">السلة (<span id="cartCount">0</span>)</button>
+    <button id="openCartBtn" class="cart-btn" type="button">
+      <span>اطلب الآن عبر الواتساب</span>
+      <span class="cart-badge">(<span id="cartCount">0</span>)</span>
+    </button>
   </header>
 
   <main class="wrap">
@@ -243,7 +285,7 @@
 
       <div class="total-row">
         <span>المجموع:</span>
-        <span id="cartTotal">DH 0.00</span>
+        <span id="cartTotal" class="total-val">0.00 DH</span>
       </div>
 
       <button id="sendWaBtn" class="wa-btn" type="button">إرسال الطلب عبر WhatsApp</button>
@@ -312,13 +354,13 @@
         const price = getPrice(p);
         return `
           <article class="card">
-            ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : `<div style="height:220px;background:#ede9fe;"></div>`}
+            ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : `<div style="height:225px;background:#ede9fe;"></div>`}
             <div class="card-body">
               <div class="cat-tag">${p.category || ""}</div>
               <h3 class="title">${p.name || ""}</h3>
               ${p.description ? `<p class="desc">${p.description}</p>` : ""}
               <div class="price-row">
-                <span class="price">DH ${price}</span>
+                <span class="price">${price} DH</span>
                 <button class="add-btn" type="button" onclick="addToCart('${p.id}')">+ أضف للسلة</button>
               </div>
             </div>
@@ -361,7 +403,7 @@
     function renderCart() {
       const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
       cartCountEl.textContent = totalQty;
-      cartTotalEl.textContent = `DH ${getTotal().toFixed(2)}`;
+      cartTotalEl.textContent = `${getTotal().toFixed(2)} DH`;
 
       if (!cart.length) {
         cartItemsEl.innerHTML = "<p style='color:#675f7a;'>السلة فارغة حالياً.</p>";
@@ -372,7 +414,7 @@
         <div class="cart-item">
           <div>
             <div style="font-weight:800;">${i.name}</div>
-            <div style="font-size:13px;color:#675f7a;">${i.price} DH × ${i.qty} = ${i.price * i.qty} DH</div>
+            <div class="item-meta">${i.price} DH × ${i.qty} = ${i.price * i.qty} DH</div>
           </div>
           <div class="qty-box">
             <button type="button" onclick="changeQty('${i.id}', 1)">+</button>
@@ -385,15 +427,17 @@
 
     function buildWhatsAppTableMessage(name, city, phone) {
       const rows = cart.map((i) => {
-        const lineTotal = i.price * i.qty;
-        return `${String(i.name).slice(0, 14).padEnd(14, " ")} | ${String(i.qty).padEnd(2, " ")} | ${lineTotal} DH`;
+        const productName = String(i.name || "").slice(0, 16).padEnd(16, " ");
+        const qty = String(i.qty).padStart(2, " ").padEnd(3, " ");
+        const lineTotal = `${i.price * i.qty} DH`;
+        return `${productName} | ${qty} | ${lineTotal}`;
       });
 
       const tableBlock = [
-        "المنتج         | كم | الثمن",
-        "---------------+----+--------",
+        "المنتج          | كم  | الثمن",
+        "-----------------+-----+--------",
         ...rows,
-        "---------------+----+--------",
+        "-----------------+-----+--------",
         `المجموع: ${getTotal().toFixed(2)} DH`
       ].join("\n");
 
