@@ -36,11 +36,11 @@
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 255, 0.92));
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 11px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     header::before {
       content: "";
@@ -61,13 +61,13 @@
     .brand-box {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
       flex-shrink: 0;
     }
     .brand-avatar {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid rgba(109, 40, 217, 0.28);
@@ -76,7 +76,7 @@
       flex-shrink: 0;
     }
     .brand {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--primary);
       letter-spacing: -0.2px;
@@ -84,14 +84,14 @@
       line-height: 1.1;
     }
     .cart-btn {
-      flex: 0 1 235px;
-      min-width: 158px;
+      flex: 0 1 225px;
+      min-width: 152px;
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       border: none;
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 13px;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -105,23 +105,24 @@
     .cart-btn:active { transform: scale(0.98); }
     .cart-badge {
       background: rgba(255, 255, 255, 0.22);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 12px; }
     .cats {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .cat-btn {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -130,74 +131,101 @@
       color: #fff;
       border-color: var(--primary);
     }
+
+    /* جوج منتجات في السطر في التليفون، وتتوسع في البيسي */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
+    @media (min-width: 720px) {
+      .wrap { padding: 18px; }
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+    @media (min-width: 1040px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 6px 18px rgba(28, 25, 38, 0.05);
+      box-shadow: 0 5px 16px rgba(28, 25, 38, 0.05);
     }
     .img-frame {
       width: 100%;
-      height: 255px;
+      height: 190px;
       background: linear-gradient(180deg, #faf8ff 0%, #f1ecfc 100%);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 6px;
+    }
+    @media (min-width: 720px) {
+      .img-frame {
+        height: 235px;
+        padding: 10px;
+      }
     }
     .img-frame img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
-      border-radius: 10px;
+      border-radius: 8px;
       display: block;
     }
     .card-body {
-      padding: 16px;
+      padding: 11px;
       display: grid;
-      gap: 10px;
+      gap: 7px;
       flex: 1;
     }
     .title {
-      font-size: 19px;
+      font-size: 14.5px;
       font-weight: 800;
       margin: 0;
       color: var(--text);
-      letter-spacing: 0.1px;
-      line-height: 1.35;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .desc {
-      font-size: 14px;
+      font-size: 12px;
       color: var(--muted);
       margin: 0;
-      line-height: 1.5;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .action-row {
       margin-top: auto;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding-top: 8px;
+      gap: 6px;
+      padding-top: 4px;
     }
     .price-box {
       background: var(--price-bg);
       color: var(--price-text);
       border: 1px solid var(--price-border);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 16px;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12.5px;
       font-weight: 800;
       direction: ltr;
       unicode-bidi: isolate;
@@ -207,13 +235,13 @@
       background: linear-gradient(135deg, #5b21b6, #7c3aed);
       color: #ffffff;
       border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(91, 33, 182, 0.22);
-      transition: transform 0.14s ease, opacity 0.14s ease;
+      box-shadow: 0 5px 12px rgba(91, 33, 182, 0.2);
+      transition: transform 0.14s ease;
       white-space: nowrap;
     }
     .add-btn:active { transform: scale(0.97); }
