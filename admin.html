@@ -3,501 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة التحكم - Catalogue Violet</title>
+  <title>إدارة Catalogue Violet</title>
   <style>
     :root {
-      --bg: #f6f4fa;
-      --card: #ffffff;
-      --text: #1c1926;
-      --muted: #675f7a;
-      --primary: #4f46e5;
-      --border: #e5dff2;
-      --danger: #b91c1c;
-      --ok: #15803d;
+      --bg: #f6f4fa; --card: #fff; --text: #1c1926; --muted: #675f7a;
+      --primary: #6d28d9; --border: #e5dff2; --ok: #16a34a; --danger: #b91c1c;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .row { display: grid; gap: 10px; margin-bottom: 12px; }
-    label { font-size: 14px; color: var(--muted); font-weight: 600; }
-    input, select, textarea, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-    }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { margin-top: 8px; font-size: 14px; }
-    .ok { color: var(--ok); }
-    .err { color: var(--danger); }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 560px; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
-    td img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; display: block; }
-    .price-input { width: 100px; padding: 6px 8px; }
-    .actions { display: flex; gap: 6px; }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
-    .btn-del { background: var(--danger); }
-    .btn-logout { width: auto; background: #334155; padding: 8px 14px; }
-    .preview-box {
-      background: #f8f7fc;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      white-space: pre-line;
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 12px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+    h1, h2, h3 { margin: 0; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+    textarea { min-height: 92px; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-soft { background: #ede9fe; color: var(--primary); }
+    .templates { display: flex; flex-wrap: wrap; gap: 8px; }
+    .list { display: grid; gap: 10px; }
+    .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item img { width: 58px; height: 58px; object-fit: contain; border-radius: 8px; background: #f6f4fa; }
+    .status { font-size: 13.5px; font-weight: 700; min-height: 20px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section id="loginSection" class="card">
-      <h2>دخول الإدارة — Violet</h2>
-      <form id="loginForm">
-        <div class="row">
-          <label for="email">البريد الإلكتروني</label>
-          <input id="email" type="email" value="fayziviolet@gmail.com" required />
-        </div>
-        <div class="row">
-          <label for="password">كلمة المرور</label>
-          <input id="password" type="password" placeholder="••••••••" required />
-        </div>
-        <button id="loginBtn" type="submit">دخول</button>
-        <div id="loginMsg" class="msg"></div>
-      </form>
-    </section>
-
-    <section id="dashSection" class="card" style="display:none;">
-      <div class="topbar">
-        <h2>إضافة منتج جديد</h2>
-        <button id="logoutBtn" type="button" class="btn-logout">خروج</button>
-      </div>
-      <form id="productForm">
-        <div class="row">
-          <label for="name">اسم المنتج</label>
-          <input id="name" type="text" placeholder="مثال: SOUDOCREM" required />
-        </div>
-        <div class="row">
-          <label for="category">القسم</label>
-          <select id="category">
-            <option value="skincare">skincare</option>
-            <option value="parfums">parfums</option>
-            <option value="makeup">makeup</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="price">الثمن (DH)</label>
-          <input id="price" type="number" step="0.01" placeholder="125" required />
-        </div>
-        <div class="row">
-          <label for="description">الوصف</label>
-          <textarea id="description" rows="2" placeholder="وصف مختصر (اختياري)"></textarea>
-        </div>
-        <div class="row">
-          <label for="imageFile">صورة المنتج</label>
-          <input id="imageFile" type="file" accept="image/*" />
-        </div>
-        <button id="saveBtn" type="submit">حفظ المنتج</button>
-        <div id="formMsg" class="msg"></div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>إرسال الرابط للكليان</h2>
+  <main class="wrap">
+    <section class="panel">
+      <h1>لوحة تحكم Catalogue Violet</h1>
       <div class="row">
-        <label for="clientPhone">رقم هاتف الكليان (اختياري — بصيغة دولية بلا +)</label>
-        <input id="clientPhone" type="tel" inputmode="tel" placeholder="مثال: 212612345678" />
+        <input id="adminEmail" type="email" placeholder="إيميل الأدمن (Supabase Auth)" />
+        <input id="adminPass" type="password" placeholder="كلمة السر" />
+        <button id="loginBtn" class="btn-primary" type="button">دخول</button>
       </div>
-      <div class="row">
-        <label for="promoLogoUrl">رابط صورة اللوغو / البروفيل (اختياري للمشاركة)</label>
-        <input id="promoLogoUrl" type="url" placeholder="https://.../logo.png" />
-      </div>
-      <div id="catalogMessagePreview" class="preview-box"></div>
-      <div class="actions" style="flex-wrap:wrap;">
-        <button id="sendCatalogWaBtn" type="button" class="btn-sm" style="background:#16a34a;padding:10px 14px;font-size:14px;">
-          إرسال الرابط للكليان عبر WhatsApp
-        </button>
-        <button id="shareCatalogWithImgBtn" type="button" class="btn-sm" style="background:#6d28d9;padding:10px 14px;font-size:14px;">
-          مشاركة مع اللوغو (إن أمكن)
-        </button>
-      </div>
-      <div id="shareMsg" class="msg"></div>
+      <div id="authStatus" class="status"></div>
     </section>
 
-    <section class="card">
-      <h2>تعديل الأثمنة والمنتجات</h2>
-      <div id="listMsg" class="msg"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الصورة</th>
-              <th>الاسم</th>
-              <th>القسم</th>
-              <th>الثمن (DH)</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="productsBody"></tbody>
-        </table>
+    <section class="panel">
+      <h2>إضافة / تعديل منتج</h2>
+      <input id="prodId" type="hidden" />
+      <div class="row">
+        <input id="prodName" type="text" placeholder="اسم المنتج (مثال: Facial Clean)" />
+        <input id="prodPrice" type="number" step="0.01" placeholder="الثمن بالدرهم (مثال: 75)" />
+        <select id="prodCat">
+          <option value="skincare">عناية بالبشرة (skincare)</option>
+          <option value="parfums">عطور (parfums)</option>
+          <option value="makeup">مكياج (makeup)</option>
+        </select>
       </div>
+      <textarea id="prodDesc" placeholder="وصف مختصر للمنتج"></textarea>
+      <div class="row">
+        <input id="prodImageUrl" type="text" placeholder="رابط الصورة (أو ارفع ملف من الأسفل)" />
+        <input id="prodImageFile" type="file" accept="image/*" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="saveProdBtn" class="btn-ok" type="button">حفظ المنتج</button>
+        <button id="resetFormBtn" class="btn-soft" type="button">تفريغ النموذج</button>
+      </div>
+      <div id="prodStatus" class="status"></div>
     </section>
-  </div>
+
+    <section class="panel">
+      <h2>قوالب تسويق جاهزة (WhatsApp)</h2>
+      <div class="templates">
+        <button class="btn-soft" type="button" onclick="useTemplate('skincare')">قالب عناية بالبشرة</button>
+        <button class="btn-soft" type="button" onclick="useTemplate('parfums')">قالب عطور</button>
+        <button class="btn-soft" type="button" onclick="useTemplate('weekend')">عرض نهاية الأسبوع</button>
+      </div>
+      <input id="promoLogoUrl" type="text" placeholder="رابط اللوغو/البروفيل (اختياري)" />
+      <textarea id="promoText" placeholder="نص الحملة التسويقية..."></textarea>
+      <button id="copyPromoBtn" class="btn-primary" type="button">نسخ رسالة التسويق</button>
+    </section>
+
+    <section class="panel">
+      <h2>المنتجات الحالية</h2>
+      <div id="productsList" class="list"></div>
+    </section>
+  </main>
 
   <script>
-    const API_BASE = "/sb";
     const SUPABASE_URL = "https://pszcmqzlmwswmypbaxox.supabase.co";
     const API_KEY = "sb_publishable_5lhlOs_CnZ408GlVmITxUg_RDTuE-BH";
     const BUCKET = "product-images";
-    const SESSION_KEY = "violet_admin_session";
-    const CATALOG_URL = "https://catalogue-violet-vercel.vercel.app"; // بدّل بالرابط الكامل من Vercel
 
-    const loginSection = document.getElementById("loginSection");
-    const dashSection = document.getElementById("dashSection");
-    const loginForm = document.getElementById("loginForm");
-    const loginBtn = document.getElementById("loginBtn");
-    const loginMsg = document.getElementById("loginMsg");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const productForm = document.getElementById("productForm");
-    const saveBtn = document.getElementById("saveBtn");
-    const formMsg = document.getElementById("formMsg");
-    const listMsg = document.getElementById("listMsg");
-    const productsBody = document.getElementById("productsBody");
-    const catalogMessagePreview = document.getElementById("catalogMessagePreview");
-    const sendCatalogWaBtn = document.getElementById("sendCatalogWaBtn");
-    const shareCatalogWithImgBtn = document.getElementById("shareCatalogWithImgBtn");
-    const shareMsg = document.getElementById("shareMsg");
+    let accessToken = "";
 
-    function buildClientCatalogMessage() {
-      return [
-        "السلام عليكم ✨",
-        "مرحباً بك في Catalogue Violet — عناية بالبشرة، عطور، ومكياج.",
-        "اختار منتجاتك من الكتالوج وابعث طلبك في ثوانٍ:",
-        CATALOG_URL,
-        "",
-        "📦 الدفع عند الاستلام (حسب المدينة)."
-      ].join("\n");
-    }
+    const TEMPLATES = {
+      skincare: "✨ جديد في Catalogue Violet: تشكيلة عناية بالبشرة أصلية 100%.\nاطلب الآن عبر الكتالوج والدفع عند الاستلام:\nhttps://catalogue-violet-vercel.vercel.app",
+      parfums: "🌸 عطور مختارة بثبات زوين في Catalogue Violet.\nتواصل معنا للطلب والتوصيل السريع:\nhttps://catalogue-violet-vercel.vercel.app",
+      weekend: "🔥 عرض نهاية الأسبوع في Catalogue Violet!\nكميات محدودة — احجز منتجك دابا:\nhttps://catalogue-violet-vercel.vercel.app"
+    };
 
-    if (catalogMessagePreview) {
-      catalogMessagePreview.textContent = buildClientCatalogMessage();
-    }
+    window.useTemplate = function(key) {
+      const logo = document.getElementById("promoLogoUrl").value.trim();
+      document.getElementById("promoText").value = TEMPLATES[key] + (logo ? `\nLogo: ${logo}` : "");
+    };
 
-    sendCatalogWaBtn?.addEventListener("click", () => {
-      const rawPhone = (document.getElementById("clientPhone")?.value || "").replace(/\D/g, "");
-      const text = buildClientCatalogMessage();
-      const url = rawPhone
-        ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-
-      if (shareMsg) {
-        shareMsg.textContent = "تم فتح WhatsApp مع الرسالة والرابط.";
-        shareMsg.className = "msg ok";
-      }
-      window.open(url, "_blank", "noopener,noreferrer");
+    document.getElementById("copyPromoBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("promoText").value.trim();
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      alert("تم نسخ رسالة التسويق.");
     });
 
-    shareCatalogWithImgBtn?.addEventListener("click", async () => {
-      const text = buildClientCatalogMessage();
-      const logoUrl = (document.getElementById("promoLogoUrl")?.value || "").trim();
-
-      try {
-        if (navigator.share && logoUrl) {
-          const res = await fetch(logoUrl);
-          const blob = await res.blob();
-          const ext = (blob.type.split("/")[1] || "png").replace(/[^a-z0-9]/gi, "");
-          const file = new File([blob], `violet-logo.${ext}`, { type: blob.type || "image/png" });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: "Catalogue Violet",
-              text,
-              files: [file]
-            });
-            if (shareMsg) {
-              shareMsg.textContent = "تمت مشاركة اللوغو والرسالة.";
-              shareMsg.className = "msg ok";
-            }
-            return;
-          }
-        }
-
-        if (navigator.share) {
-          await navigator.share({ title: "Catalogue Violet", text, url: CATALOG_URL });
-          return;
-        }
-
-        throw new Error("المتصفح لا يدعم مشاركة الملفات تلقائياً؛ استعمل زر WhatsApp.");
-      } catch (err) {
-        if (shareMsg) {
-          shareMsg.textContent = err.message || "تعذرت المشاركة مع الصورة.";
-          shareMsg.className = "msg err";
-        }
-      }
-    });
-
-    function getSession() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function setSession(data) {
-      if (data && data.access_token) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(data));
-      } else {
-        localStorage.removeItem(SESSION_KEY);
-      }
-    }
-
-    function authHeaders(extra = {}) {
-      const session = getSession();
-      const bearer = session?.access_token || API_KEY;
-      return {
-        apikey: API_KEY,
-        Authorization: `Bearer ${bearer}`,
-        ...extra
-      };
-    }
-
-    function toggleAuthUI() {
-      const loggedIn = Boolean(getSession()?.access_token);
-      loginSection.style.display = loggedIn ? "none" : "block";
-      dashSection.style.display = loggedIn ? "block" : "none";
-    }
-
-    function resolveImageUrl(p) {
-      const raw = (p.image_url || p.image_path || "").trim();
-      if (!raw) return "";
-      if (/^https?:\/\//i.test(raw)) return raw;
-      const clean = raw.replace(/^\/+/, "").replace(/^product-images\//, "");
-      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${clean}`;
-    }
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginBtn.disabled = true;
-      loginMsg.textContent = "جاري الدخول...";
-      loginMsg.className = "msg";
-
-      try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        const res = await fetch(`${API_BASE}/auth/v1/token?grant_type=password`, {
-          method: "POST",
-          headers: {
-            apikey: API_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.access_token) {
-          throw new Error(data.error_description || data.msg || `خطأ في الدخول: ${res.status}`);
-        }
-
-        setSession(data);
-        loginMsg.textContent = "";
-        toggleAuthUI();
-        await loadProducts();
-      } catch (err) {
-        loginMsg.textContent = err.message || "تعذر الدخول";
-        loginMsg.className = "msg err";
-      } finally {
-        loginBtn.disabled = false;
-      }
-    });
-
-    logoutBtn.addEventListener("click", () => {
-      setSession(null);
-      toggleAuthUI();
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPass").value;
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { apikey: API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById("authStatus").textContent = data.error_description || "فشل الدخول"; return; }
+      accessToken = data.access_token;
+      document.getElementById("authStatus").textContent = "تم تسجيل الدخول بنجاح.";
       loadProducts();
     });
 
-    async function loadProducts() {
-      listMsg.textContent = "";
-      listMsg.className = "msg";
-      try {
-        const res = await fetch(`${API_BASE}/rest/v1/products?select=*&order=created_at.desc`, {
-          headers: authHeaders()
-        });
-        if (!res.ok) {
-          if (res.status === 401) {
-            setSession(null);
-            toggleAuthUI();
-          }
-          throw new Error(`تعذر جلب المنتجات (${res.status})`);
-        }
-        const rows = await res.json();
-        productsBody.innerHTML = rows.map((p) => {
-          const src = resolveImageUrl(p);
-          const priceVal = p.price_mad ?? p.price ?? "";
-          return `
-            <tr data-id="${p.id}">
-              <td>${src ? `<img src="${src}" alt="${p.name || ""}" loading="lazy" />` : ""}</td>
-              <td>${p.name || ""}</td>
-              <td>${p.category || ""}</td>
-              <td><input class="price-input" type="number" step="0.01" value="${priceVal}" /></td>
-              <td>
-                <div class="actions">
-                  <button type="button" class="btn-sm" onclick="updatePrice('${p.id}', this)">تحديث</button>
-                  <button type="button" class="btn-sm btn-del" onclick="deleteProduct('${p.id}')">حذف</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join("");
-      } catch (err) {
-        listMsg.textContent = err.message;
-        listMsg.className = "msg err";
-      }
-    }
-
-    window.updatePrice = async function(id, btn) {
-      const tr = btn.closest("tr");
-      const newPrice = Number(tr.querySelector(".price-input").value);
-      btn.disabled = true;
-      try {
-        const res = await fetch(`${API_BASE}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          headers: authHeaders({
-            "Content-Type": "application/json",
-            Prefer: "return=minimal"
-          }),
-          body: JSON.stringify({ price_mad: newPrice })
-        });
-        if (!res.ok) throw new Error(`فشل التحديث (${res.status})`);
-        listMsg.textContent = "تم تحديث الثمن.";
-        listMsg.className = "msg ok";
-      } catch (err) {
-        listMsg.textContent = err.message;
-        listMsg.className = "msg err";
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.deleteProduct = async function(id) {
-      if (!confirm("واش متأكد بغيتي تحذف هاد المنتج؟")) return;
-      try {
-        const res = await fetch(`${API_BASE}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
-          method: "DELETE",
-          headers: authHeaders()
-        });
-        if (!res.ok) throw new Error(`فشل الحذف (${res.status})`);
-        await loadProducts();
-      } catch (err) {
-        listMsg.textContent = err.message;
-        listMsg.className = "msg err";
-      }
-    };
-
-    async function uploadImageDirect(file) {
-      if (!file) return "";
-      if (file.size === 0) {
-        throw new Error("الصورة المختارة فارغة (0 بايت)، عاود اختارها من المعرض.");
-      }
-
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const bytes = await file.arrayBuffer();
-      const contentType = file.type && file.type.startsWith("image/") ? file.type : "image/jpeg";
-
-      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${fileName}`, {
+    async function uploadImageIfSelected() {
+      const file = document.getElementById("prodImageFile").files[0];
+      if (!file) return document.getElementById("prodImageUrl").value.trim();
+      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
         method: "POST",
-        headers: authHeaders({
-          "Content-Type": contentType,
-          "x-upsert": "false"
-        }),
-        body: bytes
+        headers: {
+          apikey: API_KEY,
+          Authorization: `Bearer ${accessToken || API_KEY}`,
+          "Content-Type": file.type || "application/octet-stream",
+          "x-upsert": "true"
+        },
+        body: file
       });
-
-      if (!upRes.ok) {
-        const errTxt = await upRes.text().catch(() => "");
-        throw new Error(`فشل رفع الصورة (${upRes.status}): ${errTxt}`);
-      }
-
-      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${fileName}`;
+      if (!res.ok) throw new Error("فشل رفع الصورة لـ Supabase Storage");
+      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`;
     }
 
-    productForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      saveBtn.disabled = true;
-      formMsg.textContent = "جاري رفع الصورة وحفظ المنتج...";
-      formMsg.className = "msg";
-
+    document.getElementById("saveProdBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("prodStatus");
       try {
-        const name = document.getElementById("name").value.trim();
-        const category = document.getElementById("category").value;
-        const price_mad = Number(document.getElementById("price").value);
-        const description = document.getElementById("description").value.trim();
-        const file = document.getElementById("imageFile").files[0];
-
-        const image_url = await uploadImageDirect(file);
-
-        const insRes = await fetch(`${API_BASE}/rest/v1/products`, {
-          method: "POST",
-          headers: authHeaders({
+        statusEl.textContent = "جاري الحفظ...";
+        const image_url = await uploadImageIfSelected();
+        const id = document.getElementById("prodId").value.trim();
+        const payload = {
+          name: document.getElementById("prodName").value.trim(),
+          price_mad: Number(document.getElementById("prodPrice").value || 0),
+          category: document.getElementById("prodCat").value,
+          description: document.getElementById("prodDesc").value.trim(),
+          image_url
+        };
+        const url = id ? `${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}` : `${SUPABASE_URL}/rest/v1/products`;
+        const res = await fetch(url, {
+          method: id ? "PATCH" : "POST",
+          headers: {
+            apikey: API_KEY,
+            Authorization: `Bearer ${accessToken || API_KEY}`,
             "Content-Type": "application/json",
             Prefer: "return=representation"
-          }),
-          body: JSON.stringify({
-            name,
-            category,
-            price_mad,
-            description,
-            image_url
-          })
+          },
+          body: JSON.stringify(payload)
         });
-
-        if (!insRes.ok) {
-          const errTxt = await insRes.text().catch(() => "");
-          throw new Error(`فشل حفظ المنتج (${insRes.status}): ${errTxt}`);
-        }
-
-        productForm.reset();
-        formMsg.textContent = "تمت إضافة المنتج والصورة بنجاح.";
-        formMsg.className = "msg ok";
-        await loadProducts();
+        if (!res.ok) throw new Error(`خطأ في الحفظ (${res.status})`);
+        statusEl.textContent = "تم حفظ المنتج بنجاح.";
+        resetForm();
+        loadProducts();
       } catch (err) {
-        formMsg.textContent = err.message;
-        formMsg.className = "msg err";
-      } finally {
-        saveBtn.disabled = false;
+        statusEl.textContent = err.message;
       }
     });
 
-    toggleAuthUI();
+    function resetForm() {
+      ["prodId", "prodName", "prodPrice", "prodDesc", "prodImageUrl", "prodImageFile"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+    }
+    document.getElementById("resetFormBtn").addEventListener("click", resetForm);
+
+    async function loadProducts() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=created_at.desc`, {
+        headers: { apikey: API_KEY, Authorization: `Bearer ${accessToken || API_KEY}` }
+      });
+      const items = await res.json();
+      const list = document.getElementById("productsList");
+      list.innerHTML = items.map((p) => `
+        <div class="item">
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${p.image_url ? `<img src="${p.image_url}" alt="" />` : ""}
+            <div>
+              <strong>${p.name || ""}</strong> — <span>${p.price_mad ?? p.price ?? 0} DH</span>
+              <div style="font-size:12px;color:#675f7a;">${p.category || ""}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-soft" type="button" onclick='editProd(${JSON.stringify(p)})'>تعديل</button>
+            <button class="btn-danger" type="button" onclick="deleteProd('${p.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.editProd = function(p) {
+      document.getElementById("prodId").value = p.id;
+      document.getElementById("prodName").value = p.name || "";
+      document.getElementById("prodPrice").value = p.price_mad ?? p.price ?? "";
+      document.getElementById("prodCat").value = p.category || "skincare";
+      document.getElementById("prodDesc").value = p.description || "";
+      document.getElementById("prodImageUrl").value = p.image_url || "";
+    };
+
+    window.deleteProd = async function(id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { apikey: API_KEY, Authorization: `Bearer ${accessToken || API_KEY}` }
+      });
+      loadProducts();
+    };
+
     loadProducts();
   </script>
 </body>
