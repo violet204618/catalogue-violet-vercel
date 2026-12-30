@@ -225,7 +225,6 @@
       right: 8px;
       display: flex;
       gap: 5px;
-      flex-wrap: wrap;
       pointer-events: none;
     }
     .badge {
@@ -344,7 +343,7 @@
   <main class="wrap">
     <section class="trust-strip">
       <div class="trust-item">✓ منتجات أصلية 100%</div>
-      <div class="trust-item">🚚 توصيل مجاني ≥ 300 DH</div>
+      <div class="trust-item">🚚 توصيل مجاني ابتداءً من 300 DH</div>
       <div class="trust-item">💵 الدفع عند الاستلام</div>
     </section>
 
@@ -427,7 +426,7 @@
         <input id="customerPhone" class="phone-input" type="tel" inputmode="tel" placeholder="رقم الهاتف (مثال: 06XXXXXXXX)" required />
         <input id="customerNote" type="text" placeholder="العنوان (اختياري)" />
       </div>
-      <div id="shippingHint" class="shipping-hint">توصيل مجاني في مراكش، وابتداءً من 300 DH في جميع المدن.</div>
+      <div id="shippingHint" class="shipping-hint">توصيل مجاني ابتداءً من 300 DH (مراكش مجاني، باقي المدن 35 DH).</div>
       <div id="checkoutMsg" class="msg-err"></div>
       <div class="summary-box">
         <div class="summary-line">
@@ -601,8 +600,7 @@
           <article class="card">
             <div class="img-frame" onclick="openQuickView('${p.id}')">
               <div class="badge-row">
-                <span class="badge badge-stock">متوفر</span>
-                ${isHot ? `<span class="badge badge-hot">الأكثر طلباً</span>` : ""}
+                ${isHot ? `<span class="badge badge-hot">الأكثر طلباً</span>` : `<span class="badge badge-stock">متوفر</span>`}
               </div>
               ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : ""}
             </div>
@@ -670,20 +668,20 @@
 
       cartCountEl.textContent = totalQty;
       cartSubtotalEl.textContent = `${subtotal.toFixed(2)} DH`;
-      cartShippingEl.textContent = subtotal === 0 ? "0.00 DH" : (shipping === 0 ? "مجاني" : `${shipping.toFixed(2)} DH`);
+      cartShippingEl.textContent = subtotal === 0 ? "0.00 DH" : (shipping === 0 ? "0.00 DH (مجاني)" : `${shipping.toFixed(2)} DH`);
       cartTotalEl.textContent = `${grandTotal.toFixed(2)} DH`;
       stickyTotalEl.textContent = `${grandTotal.toFixed(2)} DH (${totalQty})`;
       stickyBar.classList.toggle("show", totalQty > 0);
 
       if (subtotal >= FREE_SHIPPING_THRESHOLD && subtotal > 0) {
-        shippingHintEl.textContent = "✓ مبروك! حصلت على توصيل مجاني في جميع المدن.";
+        shippingHintEl.textContent = "✓ توصيل مجاني في جميع المدن.";
       } else if (city === "مراكش") {
         shippingHintEl.textContent = "✓ توصيل مجاني داخل مراكش.";
       } else {
         const diff = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
         shippingHintEl.textContent = subtotal > 0
-          ? `أضف ${diff.toFixed(2)} DH للتوصيل المجاني (مراكش مجاني، باقي المدن 35 DH).`
-          : "توصيل مجاني في مراكش، وابتداءً من 300 DH في جميع المدن.";
+          ? `أضف ${diff.toFixed(2)} DH للتوصيل المجاني ابتداءً من 300 DH (مراكش مجاني، باقي المدن 35 DH).`
+          : "توصيل مجاني ابتداءً من 300 DH (مراكش مجاني، باقي المدن 35 DH).";
       }
 
       if (!cart.length) {
@@ -718,7 +716,7 @@
         ...rows,
         "-----------------+-----+--------",
         `المنتجات: ${subtotal.toFixed(2)} DH`,
-        `التوصيل: ${shipping === 0 ? "مجاني" : shipping.toFixed(2) + " DH"}`,
+        `التوصيل: ${shipping.toFixed(2)} DH`,
         `المجموع: ${grandTotal.toFixed(2)} DH`
       ].join("\n");
 
