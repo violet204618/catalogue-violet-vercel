@@ -603,7 +603,35 @@
       return lines.join("\n");
     }
 
-    document.getElementById("sendWaBtn").addEventListener("click", () => {
+    async function saveOrderToSupabase(name, city, phone, note) {
+      const itemsText = cart.map((i) => `${i.name} ×${i.qty}`).join("، ");
+      const payload = {
+        customer_name: name,
+        city,
+        phone,
+        note,
+        items: cart,
+        items_text: itemsText,
+        total_mad: Number(getTotal().toFixed(2)),
+        status: "new"
+      };
+      const res = await fetch(`${API_BASE}/rest/v1/orders`, {
+        method: "POST",
+        headers: {
+          apikey: API_KEY,
+          Authorization: `Bearer ${API_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(errText || `تعذر حفظ الطلبية (${res.status})`);
+      }
+    }
+
+    document.getElementById("sendWaBtn").addEventListener("click", async () => {
       checkoutMsgEl.textContent = "";
       if (!cart.length) { checkoutMsgEl.textContent = "أضف منتجاً واحداً على الأقل قبل الإرسال."; return; }
       const name = document.getElementById("customerName").value.trim();
@@ -611,6 +639,17 @@
       const phone = document.getElementById("customerPhone").value.trim();
       const note = document.getElementById("customerNote").value.trim();
       if (!name || !city || !phone) { checkoutMsgEl.textContent = "عفاك عمّر اسم الكليان والمدينة ورقم هاتف الكليان."; return; }
+
+      const sendBtn = document.getElementById("sendWaBtn");
+      sendBtn.disabled = true;
+      try {
+        await saveOrderToSupabase(name, city, phone, note);
+      } catch (err) {
+        checkoutMsgEl.textContent = `تنبيه: ما تسجلاتش فـ القاعدة (${err.message})، غنكمل للواتساب.`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppTableMessage(name, city, phone, note))}`;
       window.open(url, "_blank", "noopener,noreferrer");
     });
