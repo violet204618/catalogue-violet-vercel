@@ -261,6 +261,14 @@
     const BUCKET = "product-images";
     const HEADER_PROFILE_IMAGE = "https://pszcmqzlmwswmypbaxox.supabase.co/storage/v1/object/public/product-images/Violt%20profil.png";
 
+    function resolveAdminImageUrl(p) {
+      const raw = (p?.image_url || p?.image_path || "").trim();
+      if (!raw) return "";
+      if (/^https?:\/\//i.test(raw)) return raw;
+      const clean = raw.replace(/^\/+/, "").replace(/^product-images\//, "");
+      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${clean}`;
+    }
+
     function applyAdminBranding() {
       const avatar = document.getElementById("adminAvatar");
       if (HEADER_PROFILE_IMAGE) {
@@ -329,21 +337,24 @@
       const res = await fetch(`${API_BASE}/rest/v1/products?select=*&order=created_at.desc`, { headers: authHeaders() });
       if (!res.ok) return;
       productsCache = await res.json();
-      document.getElementById("productsList").innerHTML = productsCache.map((p) => `
-        <div class="item-card">
-          <div class="item-left">
-            <img class="thumb" src="${p.image_url || ""}" alt="" />
-            <div>
-              <div style="font-weight:800;">${p.name || ""} — ${p.price_mad ?? p.price ?? 0} DH</div>
-              <div class="meta">${p.category || ""}</div>
+      document.getElementById("productsList").innerHTML = productsCache.map((p) => {
+        const imgUrl = resolveAdminImageUrl(p);
+        return `
+          <div class="item-card">
+            <div class="item-left">
+              <img class="thumb" src="${imgUrl}" alt="${p.name || ""}" />
+              <div>
+                <div style="font-weight:800;">${p.name || ""} — ${p.price_mad ?? p.price ?? 0} DH</div>
+                <div class="meta">${p.category || ""}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-soft" type="button" onclick="editProduct('${p.id}')">تعديل</button>
+              <button class="btn btn-danger" type="button" onclick="deleteProduct('${p.id}')">حذف</button>
             </div>
           </div>
-          <div class="actions">
-            <button class="btn btn-soft" type="button" onclick="editProduct('${p.id}')">تعديل</button>
-            <button class="btn btn-danger" type="button" onclick="deleteProduct('${p.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function loadOrders() {
@@ -430,7 +441,7 @@
       document.getElementById("prodName").value = prod?.name || "";
       document.getElementById("prodPrice").value = prod?.price_mad ?? prod?.price ?? "";
       document.getElementById("prodCat").value = prod?.category || "skincare";
-      document.getElementById("prodImgUrl").value = prod?.image_url || "";
+      document.getElementById("prodImgUrl").value = resolveAdminImageUrl(prod);
       document.getElementById("prodImgFile").value = "";
       document.getElementById("prodDesc").value = prod?.description || "";
       document.getElementById("prodMsg").textContent = "";
@@ -445,13 +456,26 @@
     async function uploadFileIfNeeded() {
       const file = document.getElementById("prodImgFile").files[0];
       if (!file) return document.getElementById("prodImgUrl").value.trim();
-      const safeName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-      const res = await fetch(`${API_BASE}/storage/v1/object/${BUCKET}/${safeName}`, {
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+      let res = await fetch(`${API_BASE}/storage/v1/object/${BUCKET}/${safeName}`, {
         method: "POST",
         headers: authHeaders({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }),
         body: file
       });
-      if (!res.ok) throw new Error("فشل رفع الصورة");
+
+      if (!res.ok) {
+        res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }),
+          body: file
+        });
+      }
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`فشل رفع الصورة (${res.status}): ${txt}`);
+      }
       return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`;
     }
 
