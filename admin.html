@@ -456,26 +456,27 @@
     async function uploadFileIfNeeded() {
       const file = document.getElementById("prodImgFile").files[0];
       if (!file) return document.getElementById("prodImgUrl").value.trim();
-      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      if (!file.size || file.size === 0) {
+        throw new Error("الملف المختار فارغ (0 bytes)، عاود اختار صورة أخرى.");
+      }
 
-      let res = await fetch(`${API_BASE}/storage/v1/object/${BUCKET}/${safeName}`, {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const safeName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext || "jpg"}`;
+
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
         method: "POST",
-        headers: authHeaders({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }),
+        headers: authHeaders({
+          "Content-Type": file.type || "image/jpeg",
+          "x-upsert": "true"
+        }),
         body: file
       });
-
-      if (!res.ok) {
-        res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
-          method: "POST",
-          headers: authHeaders({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }),
-          body: file
-        });
-      }
 
       if (!res.ok) {
         const txt = await res.text().catch(() => "");
         throw new Error(`فشل رفع الصورة (${res.status}): ${txt}`);
       }
+
       return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`;
     }
 
