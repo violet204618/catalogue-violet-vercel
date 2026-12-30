@@ -234,7 +234,10 @@
       border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
       box-shadow: 0 5px 12px rgba(91, 33, 182, 0.2); white-space: nowrap; text-decoration: none; font-family: inherit;
     }
-    .add-btn.added { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .add-btn.in-cart {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 5px 12px rgba(21, 128, 61, 0.28);
+    }
 
     .sticky-bar {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
@@ -277,7 +280,21 @@
     .qty-box { display: flex; align-items: center; gap: 6px; }
     .qty-box button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
     .checkout-fields { display: grid; gap: 9px; }
-    .checkout-fields input { width: 100%; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border); font-size: 14.5px; font-family: inherit; }
+    .checkout-fields input, .checkout-fields select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .phone-input {
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: isolate;
+    }
     .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; padding: 12px 14px; border-radius: 14px; background: var(--primary-soft); color: var(--primary-dark); }
     .total-val { direction: ltr; unicode-bidi: isolate; }
     .wa-btn {
@@ -385,10 +402,13 @@
       </div>
       <div id="cartItems" class="cart-items"></div>
       <div class="checkout-fields">
-        <input id="customerName" type="text" placeholder="اسم الكليان" required />
-        <input id="customerCity" type="text" placeholder="المدينة (مثال: مراكش / تحناوت)" required />
-        <input id="customerPhone" type="tel" inputmode="tel" placeholder="رقم هاتف الكليان" required />
-        <input id="customerNote" type="text" placeholder="العنوان المختصر أو ملاحظة (اختياري)" />
+        <input id="customerName" type="text" placeholder="الاسم الكامل" required />
+        <select id="customerCity" required>
+          <option value="">اختر المدينة (المغرب)</option>
+        </select>
+        <input id="customerCityOther" type="text" placeholder="اكتب اسم المدينة" style="display:none;" />
+        <input id="customerPhone" class="phone-input" type="tel" inputmode="tel" placeholder="رقم الهاتف (مثال: 06XXXXXXXX)" required />
+        <input id="customerNote" type="text" placeholder="العنوان (اختياري)" />
       </div>
       <div id="checkoutMsg" class="msg-err"></div>
       <div class="total-row">
@@ -412,6 +432,37 @@
     const WHATSAPP_NUMBER = "212666464391";
     const HEADER_PROFILE_IMAGE = "https://pszcmqzlmwswmypbaxox.supabase.co/storage/v1/object/public/product-images/Violt%20profil.png";
     const CART_STORAGE_KEY = "violet_cart_v1";
+
+    const MOROCCO_CITIES = [
+      "أكادير", "أزيلال", "أصيلة", "الفنيدق", "القصر الكبير", "القنيطرة", "الخميسات", "الداخلة",
+      "الراشيدية", "السمارة", "الصويرة", "العرائش", "العيون", "المحمدية", "الناظور", "آسفي",
+      "إنزكان", "أيت ملول", "برشيد", "بركان", "بني ملال", "بنسليمان", "بوعرفة", "تارودانت",
+      "تاونات", "تاوريرت", "تحناوت", "تزنيت", "تمارة", "تيفلت", "تينغير", "جرادة", "الجديدة",
+      "الحاجب", "الحسيمة", "خريبكة", "خنيفرة", "دار بوعزة", "الدار البيضاء", "دمنات", "زايو",
+      "سطات", "سلا", "سيدي بنور", "سيدي سليمان", "سيدي قاسم", "سيدي يحيى الغرب", "صفرو",
+      "طاطا", "طنجة", "طانطان", "عین حرودة", "فاس", "فقيه بن صالح", "فكيك", "كلميم", "كورنيش",
+      "مراكش", "مرتيل", "مكناس", "ميدلت", "ورززات", "وزان", "وجدة", "يوسفية"
+    ].sort((a, b) => a.localeCompare(b, "ar"));
+
+    function populateCities() {
+      const sel = document.getElementById("customerCity");
+      MOROCCO_CITIES.forEach((city) => {
+        const opt = document.createElement("option");
+        opt.value = city;
+        opt.textContent = city;
+        sel.appendChild(opt);
+      });
+      const otherOpt = document.createElement("option");
+      otherOpt.value = "other";
+      otherOpt.textContent = "مدينة أخرى...";
+      sel.appendChild(otherOpt);
+
+      sel.addEventListener("change", () => {
+        const otherInput = document.getElementById("customerCityOther");
+        otherInput.style.display = sel.value === "other" ? "block" : "none";
+        if (sel.value !== "other") otherInput.value = "";
+      });
+    }
 
     function applyBrandProfile() {
       const avatarEl = document.getElementById("brandAvatar");
@@ -453,6 +504,17 @@
     }
 
     function getPrice(p) { return Number(p.price_mad ?? p.price ?? 0); }
+
+    function syncProductButtons() {
+      const inCartIds = new Set(cart.map((i) => String(i.id)));
+      allProducts.forEach((p) => {
+        const btn = document.getElementById(`addBtn-${p.id}`);
+        if (!btn) return;
+        const active = inCartIds.has(String(p.id));
+        btn.classList.toggle("in-cart", active);
+        btn.textContent = active ? "✓ في السلة" : "+ أضف للسلة";
+      });
+    }
 
     async function fetchProducts() {
       productsGrid.innerHTML = "<p>جاري تحميل المنتجات...</p>";
@@ -500,6 +562,7 @@
           </article>
         `;
       }).join("");
+      syncProductButtons();
     }
 
     window.openQuickView = function(id) {
@@ -510,7 +573,9 @@
       document.getElementById("qvDesc").textContent = prod.description || "منتج متوفر في الكتالوج.";
       document.getElementById("qvPrice").textContent = `${getPrice(prod)} DH`;
       const qvAddBtn = document.getElementById("qvAddBtn");
-      qvAddBtn.textContent = "إرسال إلى السلة";
+      const already = cart.some((i) => String(i.id) === String(id));
+      qvAddBtn.textContent = already ? "✓ في السلة (إضافة أخرى)" : "إرسال إلى السلة";
+      qvAddBtn.classList.toggle("in-cart", already);
       qvAddBtn.onclick = () => { addToCart(prod.id); quickBackdrop.classList.remove("open"); };
       quickBackdrop.classList.add("open");
     };
@@ -523,14 +588,7 @@
       else cart.push({ id: prod.id, name: prod.name || "منتج", price: getPrice(prod), qty: 1 });
       saveAndRenderCart();
 
-      const btn = document.getElementById(`addBtn-${id}`);
       const cartBtn = document.getElementById("openCartBtn");
-      if (btn) {
-        const prev = btn.textContent;
-        btn.textContent = "✓ تمت الإضافة";
-        btn.classList.add("added");
-        setTimeout(() => { btn.textContent = prev; btn.classList.remove("added"); }, 950);
-      }
       cartBtn.classList.add("pulse");
       setTimeout(() => cartBtn.classList.remove("pulse"), 220);
     };
@@ -548,6 +606,7 @@
     function saveAndRenderCart() {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
       renderCart();
+      syncProductButtons();
     }
 
     function renderCart() {
@@ -577,8 +636,8 @@
       `).join("");
     }
 
-    function buildWhatsAppTableMessage(name, city, phone, note) {
-      const rows = cart.map((i) => {
+    function buildWhatsAppTableMessage(name, city, phone, note, orderItems, totalAmount) {
+      const rows = orderItems.map((i) => {
         const productName = String(i.name || "").slice(0, 16).padEnd(16, " ");
         const qty = String(i.qty).padStart(2, " ").padEnd(3, " ");
         const lineTotal = `${i.price * i.qty} DH`;
@@ -589,30 +648,30 @@
         "-----------------+-----+--------",
         ...rows,
         "-----------------+-----+--------",
-        `المجموع: ${getTotal().toFixed(2)} DH`
+        `المجموع: ${totalAmount.toFixed(2)} DH`
       ].join("\n");
 
       const lines = [
         "طلب جديد — Catalogue Violet",
-        `الاسم: ${name}`,
+        `الاسم الكامل: ${name}`,
         `المدينة: ${city}`,
-        `هاتف الكليان: ${phone}`
+        `رقم الهاتف: ${phone}`
       ];
-      if (note) lines.push(`ملاحظة/عنوان: ${note}`);
+      if (note) lines.push(`العنوان: ${note}`);
       lines.push("", "```", tableBlock, "```");
       return lines.join("\n");
     }
 
-    async function saveOrderToSupabase(name, city, phone, note) {
-      const itemsText = cart.map((i) => `${i.name} ×${i.qty}`).join("، ");
+    async function saveOrderToSupabase(name, city, phone, note, orderItems, totalAmount) {
+      const itemsText = orderItems.map((i) => `${i.name} ×${i.qty}`).join("، ");
       const payload = {
         customer_name: name,
         city,
         phone,
         note,
-        items: cart,
+        items: orderItems,
         items_text: itemsText,
-        total_mad: Number(getTotal().toFixed(2)),
+        total_mad: Number(totalAmount.toFixed(2)),
         status: "new"
       };
       const res = await fetch(`${API_BASE}/rest/v1/orders`, {
@@ -635,23 +694,39 @@
       checkoutMsgEl.textContent = "";
       if (!cart.length) { checkoutMsgEl.textContent = "أضف منتجاً واحداً على الأقل قبل الإرسال."; return; }
       const name = document.getElementById("customerName").value.trim();
-      const city = document.getElementById("customerCity").value.trim();
+      const citySelect = document.getElementById("customerCity").value;
+      const city = citySelect === "other" ? document.getElementById("customerCityOther").value.trim() : citySelect;
       const phone = document.getElementById("customerPhone").value.trim();
       const note = document.getElementById("customerNote").value.trim();
-      if (!name || !city || !phone) { checkoutMsgEl.textContent = "عفاك عمّر اسم الكليان والمدينة ورقم هاتف الكليان."; return; }
+      if (!name || !city || !phone) { checkoutMsgEl.textContent = "عفاك عمّر الاسم الكامل والمدينة ورقم الهاتف."; return; }
+
+      const snapshotItems = cart.map((i) => ({ ...i }));
+      const snapshotTotal = getTotal();
 
       const sendBtn = document.getElementById("sendWaBtn");
       sendBtn.disabled = true;
       try {
-        await saveOrderToSupabase(name, city, phone, note);
+        await saveOrderToSupabase(name, city, phone, note, snapshotItems, snapshotTotal);
       } catch (err) {
         checkoutMsgEl.textContent = `تنبيه: ما تسجلاتش فـ القاعدة (${err.message})، غنكمل للواتساب.`;
       } finally {
         sendBtn.disabled = false;
       }
 
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppTableMessage(name, city, phone, note))}`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        buildWhatsAppTableMessage(name, city, phone, note, snapshotItems, snapshotTotal)
+      )}`;
       window.open(url, "_blank", "noopener,noreferrer");
+
+      cart = [];
+      saveAndRenderCart();
+      document.getElementById("customerName").value = "";
+      document.getElementById("customerCity").value = "";
+      document.getElementById("customerCityOther").value = "";
+      document.getElementById("customerCityOther").style.display = "none";
+      document.getElementById("customerPhone").value = "";
+      document.getElementById("customerNote").value = "";
+      cartBackdrop.classList.remove("open");
     });
 
     const shareUrl = window.location.href;
@@ -697,6 +772,7 @@
     document.getElementById("closeQvBtn").addEventListener("click", () => quickBackdrop.classList.remove("open"));
     quickBackdrop.addEventListener("click", (e) => { if (e.target === quickBackdrop) quickBackdrop.classList.remove("open"); });
 
+    populateCities();
     applyBrandProfile();
     renderCart();
     fetchProducts();
