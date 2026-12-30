@@ -37,22 +37,30 @@
       top: 0;
       z-index: 20;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 235, 255, 0.94));
-      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(25, 14, 48, 0.34), rgba(45, 24, 86, 0.56));
+      backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 12px 12px;
+      padding: 15px 12px 13px;
       display: grid;
       gap: 11px;
     }
     header::before {
       content: "";
       position: absolute;
-      inset: -14px;
+      inset: -6px;
       background-image: var(--header-bg-img);
       background-size: cover;
       background-position: center;
-      opacity: 0.14;
-      filter: blur(8px) saturate(1.2);
+      opacity: 0.52;
+      filter: blur(1.5px) saturate(1.22) contrast(1.06);
+      pointer-events: none;
+      z-index: 0;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 10, 40, 0.48) 0%, rgba(20, 10, 40, 0.22) 65%, rgba(20, 10, 40, 0.38) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -66,33 +74,32 @@
       text-align: center;
     }
     .brand-avatar {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2.5px solid rgba(109, 40, 217, 0.35);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
       background: var(--primary-soft);
-      box-shadow: 0 8px 22px rgba(109, 40, 217, 0.22);
+      box-shadow: 0 8px 22px rgba(15, 8, 34, 0.38);
     }
     .brand {
       font-family: "Playfair Display", "Cairo", serif;
-      font-size: 25px;
+      font-size: 26px;
       font-weight: 800;
       letter-spacing: 0.4px;
       line-height: 1.1;
-      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #a855f7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 8px 24px rgba(109, 40, 217, 0.14);
+      color: #ffffff;
+      text-shadow: 0 3px 14px rgba(15, 8, 34, 0.65);
     }
     .brand-sub {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid var(--border);
-      padding: 2px 10px;
+      color: #f5f0ff;
+      background: rgba(25, 14, 48, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 2px 11px;
       border-radius: 999px;
+      backdrop-filter: blur(4px);
     }
     .header-actions {
       display: flex;
@@ -102,8 +109,8 @@
       flex-wrap: wrap;
     }
     .share-btn {
-      border: 1px solid #d8c8ff;
-      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--primary-dark);
       border-radius: 12px;
       padding: 9px 12px;
@@ -111,13 +118,14 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(15, 8, 34, 0.2);
     }
     .cart-btn {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; border: none; border-radius: 12px; padding: 9px 14px;
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 9px 14px;
       font-size: 12.5px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      white-space: nowrap; box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
+      white-space: nowrap; box-shadow: 0 8px 20px rgba(15, 8, 34, 0.34);
       transition: transform 0.15s ease;
     }
     .cart-btn.pulse { transform: scale(1.04); }
@@ -179,8 +187,8 @@
     @media (min-width: 720px) {
       .wrap { padding: 18px; }
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-      .brand { font-size: 31px; }
-      .brand-avatar { width: 66px; height: 66px; }
+      .brand { font-size: 32px; }
+      .brand-avatar { width: 68px; height: 68px; }
     }
     @media (min-width: 1040px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
