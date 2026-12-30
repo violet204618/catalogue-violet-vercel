@@ -3,374 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة Catalogue Violet</title>
+  <title>لوحة تحكم Catalogue Violet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f4fa; --card: #fff; --text: #1c1926; --muted: #675f7a;
-      --primary: #6d28d9; --primary-dark: #5b21b6; --border: #e5dff2;
-      --ok: #16a34a; --danger: #b91c1c; --soft: #ede9fe;
+      --bg: #f6f4fa;
+      --card: #ffffff;
+      --text: #1c1926;
+      --muted: #675f7a;
+      --primary: #6d28d9;
+      --primary-dark: #5b21b6;
+      --primary-soft: #ede9fe;
+      --border: #e5dff2;
+      --danger: #b91c1c;
+      --ok: #15803d;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
-    .hidden { display: none !important; }
-    h1, h2, h3 { margin: 0; }
-    .top-session { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .user-pill { background: var(--soft); color: var(--primary-dark); padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; }
-    textarea { min-height: 92px; }
-    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
-    .btn-ok { background: var(--ok); color: #fff; }
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(28, 25, 38, 0.05);
+    }
+    .admin-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(35, 16, 72, 0.86), rgba(91, 33, 182, 0.78)),
+        var(--admin-bg-img) center/cover no-repeat;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      background: var(--primary-soft);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+    .hero-title { margin: 0; font-size: 20px; font-weight: 900; }
+    .hero-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .session-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .session-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      direction: ltr;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-soft { background: var(--soft); color: var(--primary-dark); }
-    .templates { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-ok { background: var(--ok); color: #fff; }
     .list { display: grid; gap: 10px; }
-    .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fcfbfe; }
-    .item img { width: 62px; height: 62px; object-fit: contain; border-radius: 8px; background: #f6f4fa; border: 1px solid var(--border); }
-    .preview-box { display: flex; align-items: center; gap: 10px; }
-    .preview-box img { width: 72px; height: 72px; object-fit: contain; border-radius: 10px; background: #f6f4fa; border: 1px solid var(--border); }
-    .status { font-size: 13.5px; font-weight: 700; min-height: 20px; }
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fcfbfe;
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; }
+    .thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #fff; }
+    .meta { font-size: 12.5px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .grid-fields { display: grid; gap: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .status-msg { font-size: 13px; min-height: 20px; color: var(--primary-dark); font-weight: 700; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(15, 10, 30, 0.58);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 12px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: min(540px, 100%); max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; padding: 16px; display: grid; gap: 12px;
+    }
+
+    /* Thermal Label / Ticket */
+    .ticket-box {
+      width: 58mm;
+      max-width: 100%;
+      margin: 0 auto;
+      border: 1.5px dashed #1c1926;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      color: #000;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .ticket-head { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; }
+    .ticket-brand { font-size: 14px; font-weight: 900; }
+    .ticket-row { margin: 3px 0; }
+    .ticket-items { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 6px 0; display: grid; gap: 4px; }
+    .ticket-total { font-size: 13.5px; font-weight: 900; text-align: center; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #ticketModalBackdrop, #ticketModalBackdrop * { visibility: visible; }
+      #ticketModalBackdrop { position: static; background: none; padding: 0; display: block; }
+      .no-print { display: none !important; }
+      .ticket-box { width: 58mm; border: none; padding: 0; margin: 0; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section id="loginPanel" class="panel">
-      <h1>لوحة تحكم Catalogue Violet</h1>
-      <div class="row">
-        <input id="adminEmail" type="email" placeholder="إيميل الأدمن (Supabase Auth)" autocomplete="username" />
-        <input id="adminPass" type="password" placeholder="كلمة السر" autocomplete="current-password" />
-        <button id="loginBtn" class="btn-primary" type="button">دخول</button>
-      </div>
-      <div id="authStatus" class="status"></div>
-    </section>
-
-    <section id="sessionPanel" class="panel hidden">
-      <div class="top-session">
+  <div class="wrap">
+    <section id="adminHero" class="panel admin-hero">
+      <div class="brand-row">
+        <img id="adminAvatar" class="brand-avatar" alt="Catalogue Violet" />
         <div>
-          <h1>لوحة تحكم Catalogue Violet</h1>
-          <div id="activeUserLabel" class="user-pill" style="margin-top:6px;display:inline-block;"></div>
+          <h1 class="hero-title">لوحة تحكم Catalogue Violet</h1>
+          <div class="hero-sub">إدارة المنتجات • الطلبيات • طباعة التيكيات</div>
         </div>
-        <button id="logoutBtn" class="btn-danger" type="button">تسجيل الخروج</button>
+      </div>
+      <div id="sessionBar" class="session-box" style="display:none;">
+        <span id="userEmailPill" class="session-pill"></span>
+        <button id="logoutBtn" class="btn btn-danger" type="button">تسجيل الخروج</button>
       </div>
     </section>
 
-    <section id="productsPanel" class="panel hidden">
-      <div class="top-session">
-        <h2>إدارة المنتجات</h2>
-        <button id="toggleAddFormBtn" class="btn-primary" type="button">+ إضافة منتوج</button>
-      </div>
-
-      <div id="productFormBox" class="panel hidden" style="background:#faf8ff;">
-        <h3 id="formModeTitle">إضافة منتوج جديد</h3>
-        <input id="prodId" type="hidden" />
-        <div class="row">
-          <input id="prodName" type="text" placeholder="اسم المنتج (مثال: Facial Clean)" />
-          <input id="prodPrice" type="number" step="0.01" placeholder="الثمن بالدرهم (مثال: 75)" />
-          <select id="prodCat">
-            <option value="skincare">عناية بالبشرة (skincare)</option>
-            <option value="parfums">عطور (parfums)</option>
-            <option value="makeup">مكياج (makeup)</option>
-          </select>
-        </div>
-        <textarea id="prodDesc" placeholder="وصف مختصر للمنتج"></textarea>
-        <div class="row">
-          <input id="prodImageUrl" type="text" placeholder="رابط الصورة (أو ارفع ملف من الأسفل)" />
-          <input id="prodImageFile" type="file" accept="image/*" />
-        </div>
-        <div class="preview-box">
-          <img id="prodImagePreview" src="" alt="معاينة الصورة" class="hidden" />
-          <span id="prodImagePreviewLabel" style="font-size:12.5px;color:#675f7a;"></span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="saveProdBtn" class="btn-ok" type="button">حفظ التعديلات</button>
-          <button id="cancelFormBtn" class="btn-soft" type="button">إلغاء / إغلاق</button>
-        </div>
-        <div id="prodStatus" class="status"></div>
-      </div>
-
-      <div id="productsList" class="list"></div>
-    </section>
-
-    <section id="marketingPanel" class="panel hidden">
-      <h2>قوالب تسويق وإرسال الرابط (WhatsApp)</h2>
-      <div class="templates">
-        <button class="btn-soft" type="button" onclick="useTemplate('skincare')">قالب عناية بالبشرة</button>
-        <button class="btn-soft" type="button" onclick="useTemplate('parfums')">قالب عطور</button>
-        <button class="btn-soft" type="button" onclick="useTemplate('weekend')">عرض نهاية الأسبوع</button>
-      </div>
-      <input id="promoLogoUrl" type="text" placeholder="رابط اللوغو/البروفيل (اختياري)" />
-      <textarea id="promoText" placeholder="نص الحملة التسويقية...">✨ اكتشف Catalogue Violet — منتجات أصلية 100% والدفع عند الاستلام:
-https://catalogue-violet-vercel.vercel.app</textarea>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="sendPromoWaBtn" class="btn-ok" type="button">إرسال الرابط عبر WhatsApp</button>
-        <button id="copyPromoBtn" class="btn-primary" type="button">نسخ رسالة التسويق</button>
+    <section id="loginPanel" class="panel">
+      <h2 style="margin:0 0 10px;">تسجيل الدخول</h2>
+      <div class="grid-fields">
+        <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" />
+        <input id="loginPassword" type="password" placeholder="كلمة المرور" />
+        <button id="loginBtn" class="btn btn-primary" type="button">دخول</button>
+        <div id="loginMsg" class="status-msg"></div>
       </div>
     </section>
-  </main>
+
+    <section id="appPanel" class="panel" style="display:none;">
+      <div class="tabs">
+        <button id="tabProductsBtn" class="tab-btn active" type="button">إدارة المنتجات</button>
+        <button id="tabOrdersBtn" class="tab-btn" type="button">الطلبيات (<span id="ordersCount">0</span>)</button>
+      </div>
+
+      <!-- Products View -->
+      <div id="productsView">
+        <div class="top-bar">
+          <h2 style="margin:0;">إدارة المنتجات</h2>
+          <button id="openAddProductBtn" class="btn btn-primary" type="button">+ إضافة منتوج</button>
+        </div>
+        <div id="productsList" class="list"></div>
+      </div>
+
+      <!-- Orders View -->
+      <div id="ordersView" style="display:none;">
+        <div class="top-bar">
+          <h2 style="margin:0;">الطلبيات الواردة</h2>
+          <button id="refreshOrdersBtn" class="btn btn-soft" type="button">تحديث</button>
+        </div>
+        <div id="ordersList" class="list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="backdrop">
+    <div class="modal">
+      <div class="top-bar" style="margin:0;">
+        <h3 id="prodModalTitle" style="margin:0;">إضافة منتوج</h3>
+        <button id="closeProdModal" class="btn btn-soft" type="button">✕</button>
+      </div>
+      <div class="grid-fields">
+        <input id="prodName" type="text" placeholder="اسم المنتج" />
+        <input id="prodPrice" type="number" step="0.01" placeholder="الثمن (DH)" />
+        <select id="prodCat">
+          <option value="skincare">عناية بالبشرة</option>
+          <option value="parfums">عطور</option>
+          <option value="makeup">مكياج</option>
+        </select>
+        <input id="prodImgUrl" type="text" placeholder="رابط الصورة (أو اتركه فارغاً لرفع ملف)" />
+        <input id="prodImgFile" type="file" accept="image/*" />
+        <textarea id="prodDesc" rows="4" placeholder="الوصف وطريقة الاستعمال"></textarea>
+        <button id="saveProdBtn" class="btn btn-primary" type="button">حفظ المنتج</button>
+        <div id="prodMsg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Print Modal -->
+  <div id="ticketModalBackdrop" class="backdrop">
+    <div class="modal">
+      <div class="top-bar no-print" style="margin:0;">
+        <h3 style="margin:0;">تيكي الإرسالية (58mm)</h3>
+        <button id="closeTicketBtn" class="btn btn-soft" type="button">✕</button>
+      </div>
+      <div id="ticketContent" class="ticket-box"></div>
+      <div class="actions no-print" style="justify-content:center;">
+        <button id="printTicketBtn" class="btn btn-ok" type="button">🖨️ طباعة التيكي</button>
+      </div>
+    </div>
+  </div>
 
   <script>
+    const API_BASE = "/sb";
     const SUPABASE_URL = "https://pszcmqzlmwswmypbaxox.supabase.co";
     const API_KEY = "sb_publishable_5lhlOs_CnZ408GlVmITxUg_RDTuE-BH";
     const BUCKET = "product-images";
-    const CATALOG_URL = "https://catalogue-violet-vercel.vercel.app";
-    const SESSION_STORAGE_KEY = "violet_admin_session_v1";
+    const HEADER_PROFILE_IMAGE = "https://pszcmqzlmwswmypbaxox.supabase.co/storage/v1/object/public/product-images/Violt%20profil.png";
 
-    let accessToken = "";
-    let activeEmail = "";
-    let cachedProducts = [];
-
-    const loginPanel = document.getElementById("loginPanel");
-    const sessionPanel = document.getElementById("sessionPanel");
-    const productsPanel = document.getElementById("productsPanel");
-    const marketingPanel = document.getElementById("marketingPanel");
-    const productFormBox = document.getElementById("productFormBox");
-
-    function setAuthenticatedUI(authenticated, email = "") {
-      loginPanel.classList.toggle("hidden", authenticated);
-      sessionPanel.classList.toggle("hidden", !authenticated);
-      productsPanel.classList.toggle("hidden", !authenticated);
-      marketingPanel.classList.toggle("hidden", !authenticated);
-      document.getElementById("activeUserLabel").textContent = authenticated ? `متصل: ${email}` : "";
-      if (!authenticated) {
-        closeProductForm();
-        document.getElementById("productsList").innerHTML = "";
+    function applyAdminBranding() {
+      const avatar = document.getElementById("adminAvatar");
+      if (HEADER_PROFILE_IMAGE) {
+        avatar.src = HEADER_PROFILE_IMAGE;
+        document.getElementById("adminHero").style.setProperty("--admin-bg-img", `url("${HEADER_PROFILE_IMAGE}")`);
       }
     }
 
-    function resolveImageUrl(p) {
-      const raw = (p.image_url || p.image_path || "").trim();
-      if (!raw) return "";
-      if (/^https?:\/\//i.test(raw)) return raw;
-      const clean = raw.replace(/^\/+/, "").replace(/^product-images\//, "");
-      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${clean}`;
+    let authToken = localStorage.getItem("violet_admin_token") || "";
+    let authEmail = localStorage.getItem("violet_admin_email") || "";
+    let productsCache = [];
+    let ordersCache = [];
+    let editingProductId = null;
+
+    function authHeaders(extra = {}) {
+      return {
+        apikey: API_KEY,
+        Authorization: `Bearer ${authToken || API_KEY}`,
+        ...extra
+      };
     }
 
-    function updatePreview(url) {
-      const img = document.getElementById("prodImagePreview");
-      const lbl = document.getElementById("prodImagePreviewLabel");
-      if (url) {
-        img.src = url;
-        img.classList.remove("hidden");
-        lbl.textContent = "معاينة الصورة الحالية/المختارة";
-      } else {
-        img.src = "";
-        img.classList.add("hidden");
-        lbl.textContent = "";
-      }
-    }
-
-    function openProductForm(mode = "add", product = null) {
-      productFormBox.classList.remove("hidden");
-      document.getElementById("prodStatus").textContent = "";
-      if (mode === "edit" && product) {
-        document.getElementById("formModeTitle").textContent = `تعديل المنتج: ${product.name || ""}`;
-        document.getElementById("prodId").value = product.id;
-        document.getElementById("prodName").value = product.name || "";
-        document.getElementById("prodPrice").value = product.price_mad ?? product.price ?? "";
-        document.getElementById("prodCat").value = product.category || "skincare";
-        document.getElementById("prodDesc").value = product.description || "";
-        const imgUrl = resolveImageUrl(product);
-        document.getElementById("prodImageUrl").value = imgUrl;
-        document.getElementById("prodImageFile").value = "";
-        updatePreview(imgUrl);
-      } else {
-        document.getElementById("formModeTitle").textContent = "إضافة منتوج جديد";
-        ["prodId", "prodName", "prodPrice", "prodDesc", "prodImageUrl", "prodImageFile"].forEach((id) => {
-          document.getElementById(id).value = "";
-        });
-        document.getElementById("prodCat").value = "skincare";
-        updatePreview("");
-      }
-      productFormBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function closeProductForm() {
-      productFormBox.classList.add("hidden");
-      document.getElementById("prodId").value = "";
-      document.getElementById("prodImageFile").value = "";
-      updatePreview("");
-    }
-
-    document.getElementById("toggleAddFormBtn").addEventListener("click", () => openProductForm("add"));
-    document.getElementById("cancelFormBtn").addEventListener("click", closeProductForm);
-
-    document.getElementById("prodImageFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      updatePreview(URL.createObjectURL(file));
-    });
-
-    document.getElementById("prodImageUrl").addEventListener("input", (e) => {
-      if (!document.getElementById("prodImageFile").files[0]) {
-        updatePreview(e.target.value.trim());
-      }
-    });
-
-    const TEMPLATES = {
-      skincare: `✨ جديد في Catalogue Violet: تشكيلة عناية بالبشرة أصلية 100%.\nاطلب الآن عبر الكتالوج والدفع عند الاستلام:\n${CATALOG_URL}`,
-      parfums: `🌸 عطور مختارة بثبات زوين في Catalogue Violet.\nتواصل معنا للطلب والتوصيل السريع:\n${CATALOG_URL}`,
-      weekend: `🔥 عرض نهاية الأسبوع في Catalogue Violet!\nكميات محدودة — احجز منتجك دابا:\n${CATALOG_URL}`
-    };
-
-    window.useTemplate = function(key) {
-      const logo = document.getElementById("promoLogoUrl").value.trim();
-      document.getElementById("promoText").value = TEMPLATES[key] + (logo ? `\nLogo: ${logo}` : "");
-    };
-
-    document.getElementById("sendPromoWaBtn").addEventListener("click", () => {
-      const txt = (document.getElementById("promoText").value || "").trim() || CATALOG_URL;
-      const url = `https://wa.me/?text=${encodeURIComponent(txt)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    });
-
-    document.getElementById("copyPromoBtn").addEventListener("click", async () => {
-      const txt = (document.getElementById("promoText").value || "").trim() || CATALOG_URL;
-      await navigator.clipboard.writeText(txt);
-      alert("تم نسخ رسالة التسويق.");
-    });
-
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmail").value.trim();
-      const password = document.getElementById("adminPass").value;
-      const authStatus = document.getElementById("authStatus");
-      authStatus.textContent = "جاري الدخول...";
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-        method: "POST",
-        headers: { apikey: API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        authStatus.textContent = data.error_description || "فشل الدخول";
-        return;
-      }
-      accessToken = data.access_token;
-      activeEmail = data.user?.email || email;
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ accessToken, activeEmail }));
-      document.getElementById("adminPass").value = "";
-      authStatus.textContent = "";
-      setAuthenticatedUI(true, activeEmail);
-      loadProducts();
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      accessToken = "";
-      activeEmail = "";
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      document.getElementById("authStatus").textContent = "";
-      setAuthenticatedUI(false);
-    });
-
-    async function uploadImageIfSelected() {
-      const file = document.getElementById("prodImageFile").files[0];
-      const typedUrl = document.getElementById("prodImageUrl").value.trim();
-      if (!file) return typedUrl;
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
-        method: "POST",
-        headers: {
-          apikey: API_KEY,
-          Authorization: `Bearer ${accessToken || API_KEY}`,
-          "Content-Type": file.type || "application/octet-stream",
-          "x-upsert": "true"
-        },
-        body: file
-      });
-      if (!res.ok) throw new Error("فشل رفع الصورة لـ Supabase Storage");
-      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`;
-    }
-
-    document.getElementById("saveProdBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("prodStatus");
+    async function login() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "جاري الدخول...";
       try {
-        statusEl.textContent = "جاري الحفظ...";
-        const image_url = await uploadImageIfSelected();
-        const id = document.getElementById("prodId").value.trim();
-        const name = document.getElementById("prodName").value.trim();
-        const price_mad = Number(document.getElementById("prodPrice").value || 0);
-        if (!name) throw new Error("عفاك دخل اسم المنتج.");
-
-        const payload = {
-          name,
-          price_mad,
-          category: document.getElementById("prodCat").value,
-          description: document.getElementById("prodDesc").value.trim(),
-          image_url
-        };
-        const url = id ? `${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}` : `${SUPABASE_URL}/rest/v1/products`;
-        const res = await fetch(url, {
-          method: id ? "PATCH" : "POST",
-          headers: {
-            apikey: API_KEY,
-            Authorization: `Bearer ${accessToken || API_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=representation"
-          },
-          body: JSON.stringify(payload)
+        const res = await fetch(`${API_BASE}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
         });
-        if (!res.ok) throw new Error(`خطأ في الحفظ (${res.status})`);
-        statusEl.textContent = id ? "تم تحديث المنتج بنجاح." : "تمت إضافة المنتج بنجاح.";
-        closeProductForm();
-        loadProducts();
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || "فشل الدخول");
+        authToken = data.access_token;
+        authEmail = data.user?.email || email;
+        localStorage.setItem("violet_admin_token", authToken);
+        localStorage.setItem("violet_admin_email", authEmail);
+        showApp();
       } catch (err) {
-        statusEl.textContent = err.message;
+        msg.textContent = err.message;
       }
-    });
+    }
+
+    function logout() {
+      authToken = "";
+      authEmail = "";
+      localStorage.removeItem("violet_admin_token");
+      localStorage.removeItem("violet_admin_email");
+      document.getElementById("appPanel").style.display = "none";
+      document.getElementById("sessionBar").style.display = "none";
+      document.getElementById("loginPanel").style.display = "block";
+    }
+
+    function showApp() {
+      document.getElementById("loginPanel").style.display = "none";
+      document.getElementById("appPanel").style.display = "block";
+      document.getElementById("sessionBar").style.display = "flex";
+      document.getElementById("userEmailPill").textContent = authEmail;
+      loadProducts();
+      loadOrders();
+    }
 
     async function loadProducts() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=created_at.desc`, {
-        headers: { apikey: API_KEY, Authorization: `Bearer ${accessToken || API_KEY}` }
-      });
+      const res = await fetch(`${API_BASE}/rest/v1/products?select=*&order=created_at.desc`, { headers: authHeaders() });
       if (!res.ok) return;
-      cachedProducts = await res.json();
-      const list = document.getElementById("productsList");
-      list.innerHTML = cachedProducts.map((p) => {
-        const img = resolveImageUrl(p);
-        return `
-          <div class="item">
-            <div style="display:flex;gap:10px;align-items:center;">
-              ${img ? `<img src="${img}" alt="${p.name || ""}" />` : ""}
-              <div>
-                <strong>${p.name || ""}</strong> — <span>${p.price_mad ?? p.price ?? 0} DH</span>
-                <div style="font-size:12px;color:#675f7a;">${p.category || ""}</div>
-              </div>
+      productsCache = await res.json();
+      document.getElementById("productsList").innerHTML = productsCache.map((p) => `
+        <div class="item-card">
+          <div class="item-left">
+            <img class="thumb" src="${p.image_url || ""}" alt="" />
+            <div>
+              <div style="font-weight:800;">${p.name || ""} — ${p.price_mad ?? p.price ?? 0} DH</div>
+              <div class="meta">${p.category || ""}</div>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn-soft" type="button" onclick="editProdById('${p.id}')">تعديل</button>
-              <button class="btn-danger" type="button" onclick="deleteProd('${p.id}')">حذف</button>
+          </div>
+          <div class="actions">
+            <button class="btn btn-soft" type="button" onclick="editProduct('${p.id}')">تعديل</button>
+            <button class="btn btn-danger" type="button" onclick="deleteProduct('${p.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadOrders() {
+      const res = await fetch(`${API_BASE}/rest/v1/orders?select=*&order=created_at.desc`, { headers: authHeaders() });
+      if (!res.ok) {
+        document.getElementById("ordersList").innerHTML = `<div class="meta">تأكد من وجود جدول orders في Supabase.</div>`;
+        return;
+      }
+      ordersCache = await res.json();
+      document.getElementById("ordersCount").textContent = ordersCache.length;
+      if (!ordersCache.length) {
+        document.getElementById("ordersList").innerHTML = `<div class="meta">لا توجد طلبيات بعد.</div>`;
+        return;
+      }
+      document.getElementById("ordersList").innerHTML = ordersCache.map((o) => {
+        const items = Array.isArray(o.items) ? o.items : [];
+        const itemsText = items.map((i) => `${i.name} ×${i.qty}`).join("، ");
+        return `
+          <div class="item-card">
+            <div>
+              <div style="font-weight:800;">${o.customer_name || "كليان"} — ${Number(o.total_mad || 0).toFixed(2)} DH</div>
+              <div class="meta">📍 ${o.city || ""} | 📞 ${o.phone || ""}</div>
+              <div class="meta">🛒 ${itemsText || o.items_text || ""}</div>
+              ${o.note ? `<div class="meta">📝 ${o.note}</div>` : ""}
+            </div>
+            <div class="actions">
+              <button class="btn btn-ok" type="button" onclick="openTicket('${o.id}')">🖨️ تيكي الإمبريمونت</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    window.editProdById = function(id) {
-      const prod = cachedProducts.find((p) => String(p.id) === String(id));
-      if (!prod) return;
-      openProductForm("edit", prod);
+    window.openTicket = function(orderId) {
+      const o = ordersCache.find((x) => String(x.id) === String(orderId));
+      if (!o) return;
+      const items = Array.isArray(o.items) ? o.items : [];
+      const rowsHtml = items.length
+        ? items.map((i) => `<div>• ${i.name} (${i.qty}) — ${Number(i.price || 0) * Number(i.qty || 1)} DH</div>`).join("")
+        : `<div>${o.items_text || ""}</div>`;
+
+      document.getElementById("ticketContent").innerHTML = `
+        <div class="ticket-head">
+          <div class="ticket-brand">Catalogue Violet</div>
+          <div>الدفع عند الاستلام (COD)</div>
+        </div>
+        <div class="ticket-row"><strong>الكليان:</strong> ${o.customer_name || ""}</div>
+        <div class="ticket-row"><strong>المدينة:</strong> ${o.city || ""}</div>
+        <div class="ticket-row"><strong>الهاتف:</strong> ${o.phone || ""}</div>
+        ${o.note ? `<div class="ticket-row"><strong>العنوان:</strong> ${o.note}</div>` : ""}
+        <div class="ticket-items">${rowsHtml}</div>
+        <div class="ticket-total">المجموع: ${Number(o.total_mad || 0).toFixed(2)} DH</div>
+      `;
+      document.getElementById("ticketModalBackdrop").classList.add("open");
     };
 
-    window.deleteProd = async function(id) {
-      if (!confirm("واش متأكد بغيتي تحذف هاد المنتج؟")) return;
-      await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { apikey: API_KEY, Authorization: `Bearer ${accessToken || API_KEY}` }
-      });
-      loadProducts();
-    };
-
-    const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
-    if (saved?.accessToken) {
-      accessToken = saved.accessToken;
-      activeEmail = saved.activeEmail || "";
-      setAuthenticatedUI(true, activeEmail);
-      loadProducts();
-    } else {
-      setAuthenticatedUI(false);
+    function openProductModal(prod = null) {
+      editingProductId = prod ? prod.id : null;
+      document.getElementById("prodModalTitle").textContent = prod ? "تعديل منتوج" : "إضافة منتوج";
+      document.getElementById("prodName").value = prod?.name || "";
+      document.getElementById("prodPrice").value = prod?.price_mad ?? prod?.price ?? "";
+      document.getElementById("prodCat").value = prod?.category || "skincare";
+      document.getElementById("prodImgUrl").value = prod?.image_url || "";
+      document.getElementById("prodImgFile").value = "";
+      document.getElementById("prodDesc").value = prod?.description || "";
+      document.getElementById("prodMsg").textContent = "";
+      document.getElementById("productModal").classList.add("open");
     }
+
+    window.editProduct = function(id) {
+      const prod = productsCache.find((p) => String(p.id) === String(id));
+      if (prod) openProductModal(prod);
+    };
+
+    async function uploadFileIfNeeded() {
+      const file = document.getElementById("prodImgFile").files[0];
+      if (!file) return document.getElementById("prodImgUrl").value.trim();
+      const safeName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
+      const res = await fetch(`${API_BASE}/storage/v1/object/${BUCKET}/${safeName}`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" }),
+        body: file
+      });
+      if (!res.ok) throw new Error("فشل رفع الصورة");
+      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`;
+    }
+
+    async function saveProduct() {
+      const msg = document.getElementById("prodMsg");
+      msg.textContent = "جاري الحفظ...";
+      try {
+        const image_url = await uploadFileIfNeeded();
+        const payload = {
+          name: document.getElementById("prodName").value.trim(),
+          price_mad: Number(document.getElementById("prodPrice").value || 0),
+          category: document.getElementById("prodCat").value,
+          image_url,
+          description: document.getElementById("prodDesc").value.trim()
+        };
+        const url = editingProductId
+          ? `${API_BASE}/rest/v1/products?id=eq.${editingProductId}`
+          : `${API_BASE}/rest/v1/products`;
+        const res = await fetch(url, {
+          method: editingProductId ? "PATCH" : "POST",
+          headers: authHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("تعذر حفظ المنتج");
+        document.getElementById("productModal").classList.remove("open");
+        loadProducts();
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    }
+
+    window.deleteProduct = async function(id) {
+      if (!confirm("واش متأكد بغيتي تحذف هاد المنتج؟")) return;
+      await fetch(`${API_BASE}/rest/v1/products?id=eq.${id}`, { method: "DELETE", headers: authHeaders() });
+      loadProducts();
+    };
+
+    document.getElementById("loginBtn").addEventListener("click", login);
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("openAddProductBtn").addEventListener("click", () => openProductModal(null));
+    document.getElementById("closeProdModal").addEventListener("click", () => document.getElementById("productModal").classList.remove("open"));
+    document.getElementById("saveProdBtn").addEventListener("click", saveProduct);
+    document.getElementById("refreshOrdersBtn").addEventListener("click", loadOrders);
+    document.getElementById("closeTicketBtn").addEventListener("click", () => document.getElementById("ticketModalBackdrop").classList.remove("open"));
+    document.getElementById("printTicketBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("tabProductsBtn").addEventListener("click", () => {
+      document.getElementById("tabProductsBtn").classList.add("active");
+      document.getElementById("tabOrdersBtn").classList.remove("active");
+      document.getElementById("productsView").style.display = "block";
+      document.getElementById("ordersView").style.display = "none";
+    });
+    document.getElementById("tabOrdersBtn").addEventListener("click", () => {
+      document.getElementById("tabOrdersBtn").classList.add("active");
+      document.getElementById("tabProductsBtn").classList.remove("active");
+      document.getElementById("productsView").style.display = "none";
+      document.getElementById("ordersView").style.display = "block";
+      loadOrders();
+    });
+
+    applyAdminBranding();
+    if (authToken) showApp();
   </script>
 </body>
 </html>
