@@ -375,11 +375,25 @@
             </div>
             <div class="actions">
               <button class="btn btn-ok" type="button" onclick="openTicket('${o.id}')">🖨️ تيكي الإمبريمونت</button>
+              <button class="btn btn-danger" type="button" onclick="deleteOrder('${o.id}')">حذف</button>
             </div>
           </div>
         `;
       }).join("");
     }
+
+    window.deleteOrder = async function(id) {
+      if (!confirm("واش متأكد بغيتي تمسح هاد الطلبية؟")) return;
+      const res = await fetch(`${API_BASE}/rest/v1/orders?id=eq.${id}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (!res.ok) {
+        alert("تعذر حذف الطلبية، تأكد من صلاحية DELETE في Supabase.");
+        return;
+      }
+      loadOrders();
+    };
 
     window.openTicket = function(orderId) {
       const o = ordersCache.find((x) => String(x.id) === String(orderId));
