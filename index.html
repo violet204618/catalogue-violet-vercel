@@ -163,9 +163,9 @@
       font-size: 14.5px; font-weight: 800; margin: 0; color: var(--text); line-height: 1.3;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer;
     }
-    .desc {
-      font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    .qv-desc {
+      font-size: 14px; color: var(--muted); margin: 0; line-height: 1.65;
+      white-space: pre-line;
     }
     .action-row { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding-top: 4px; }
     .price-box {
@@ -298,10 +298,10 @@
         <button id="closeQvBtn" class="close-btn" type="button">✕</button>
       </div>
       <div class="modal-img"><img id="qvImg" alt="" /></div>
-      <p id="qvDesc" class="desc" style="-webkit-line-clamp:unset;font-size:14px;"></p>
+      <p id="qvDesc" class="qv-desc"></p>
       <div class="action-row">
         <span id="qvPrice" class="price-box"></span>
-        <button id="qvAddBtn" class="add-btn" type="button">+ أضف للسلة</button>
+        <button id="qvAddBtn" class="add-btn" type="button">إرسال إلى السلة</button>
       </div>
     </div>
   </div>
@@ -315,9 +315,9 @@
       </div>
       <div id="cartItems" class="cart-items"></div>
       <div class="checkout-fields">
-        <input id="customerName" type="text" placeholder="اسم الكامل" required />
-        <input id="customerCity" type="text" placeholder="المدينة" required />
-        <input id="customerPhone" type="tel" inputmode="tel" placeholder="رقم الهاتف" required />
+        <input id="customerName" type="text" placeholder="اسم الكليان" required />
+        <input id="customerCity" type="text" placeholder="المدينة (مثال: مراكش / تحناوت)" required />
+        <input id="customerPhone" type="tel" inputmode="tel" placeholder="رقم هاتف الكليان" required />
         <input id="customerNote" type="text" placeholder="العنوان المختصر أو ملاحظة (اختياري)" />
       </div>
       <div id="checkoutMsg" class="msg-err"></div>
@@ -334,7 +334,7 @@
     const SUPABASE_URL = "https://pszcmqzlmwswmypbaxox.supabase.co";
     const API_KEY = "sb_publishable_5lhlOs_CnZ408GlVmITxUg_RDTuE-BH";
     const BUCKET = "product-images";
-    const WHATSAPP_NUMBER = "212666464391";
+    const WHATSAPP_NUMBER = "21266464391";
     const HEADER_PROFILE_IMAGE = "https://pszcmqzlmwswmypbaxox.supabase.co/storage/v1/object/public/product-images/Violt%20profil.png";
     const CART_STORAGE_KEY = "violet_cart_v1";
 
@@ -417,7 +417,6 @@
             </div>
             <div class="card-body">
               <h3 class="title" onclick="openQuickView('${p.id}')">${p.name || ""}</h3>
-              ${p.description ? `<p class="desc">${p.description}</p>` : ""}
               <div class="action-row">
                 <span class="price-box">${price} DH</span>
                 <button class="add-btn" id="addBtn-${p.id}" type="button" onclick="addToCart('${p.id}')">+ أضف للسلة</button>
@@ -436,6 +435,7 @@
       document.getElementById("qvDesc").textContent = prod.description || "منتج متوفر في الكتالوج.";
       document.getElementById("qvPrice").textContent = `${getPrice(prod)} DH`;
       const qvAddBtn = document.getElementById("qvAddBtn");
+      qvAddBtn.textContent = "إرسال إلى السلة";
       qvAddBtn.onclick = () => { addToCart(prod.id); quickBackdrop.classList.remove("open"); };
       quickBackdrop.classList.add("open");
     };
@@ -540,7 +540,6 @@
       window.open(url, "_blank", "noopener,noreferrer");
     });
 
-    // مشاركة الرابط
     const shareUrl = window.location.href;
     const shareText = "اكتشف Catalogue Violet — منتجات أصلية 100% والدفع عند الاستلام:";
     document.getElementById("shareWaLink").href =
