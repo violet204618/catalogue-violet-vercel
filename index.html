@@ -208,15 +208,36 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; display: flex; flex-direction: column;
       box-shadow: 0 5px 16px rgba(28, 25, 38, 0.05);
+      position: relative;
     }
     .img-frame {
       width: 100%; height: 190px;
       background: linear-gradient(180deg, #faf8ff 0%, #f1ecfc 100%);
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; padding: 6px; cursor: pointer;
+      position: relative;
     }
     @media (min-width: 720px) { .img-frame { height: 235px; padding: 10px; } }
     .img-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; display: block; }
+    .badge-row {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .badge-stock { background: rgba(255, 255, 255, 0.92); color: #166534; border: 1px solid #86efac; }
+    .badge-hot { background: #5b21b6; color: #fff; }
+
     .card-body { padding: 11px; display: grid; gap: 7px; flex: 1; }
     .title {
       font-size: 14.5px; font-weight: 800; margin: 0; color: var(--text); line-height: 1.3;
@@ -281,22 +302,18 @@
     .qty-box button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
     .checkout-fields { display: grid; gap: 9px; }
     .checkout-fields input, .checkout-fields select {
-      width: 100%;
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 14.5px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
+      width: 100%; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border);
+      font-size: 14.5px; font-family: inherit; background: #fff; color: var(--text);
     }
-    .phone-input {
-      direction: ltr;
-      text-align: right;
-      unicode-bidi: isolate;
+    .phone-input { direction: ltr; text-align: right; unicode-bidi: isolate; }
+    .summary-box {
+      border-radius: 14px; background: var(--primary-soft); color: var(--primary-dark);
+      padding: 12px 14px; display: grid; gap: 6px; font-weight: 800;
     }
-    .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; padding: 12px 14px; border-radius: 14px; background: var(--primary-soft); color: var(--primary-dark); }
+    .summary-line { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; border-top: 1px solid rgba(91,33,182,.18); padding-top: 8px; }
     .total-val { direction: ltr; unicode-bidi: isolate; }
+    .shipping-hint { font-size: 12px; color: #166534; font-weight: 700; }
     .wa-btn {
       width: 100%; background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; border: none;
       border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
@@ -327,7 +344,7 @@
   <main class="wrap">
     <section class="trust-strip">
       <div class="trust-item">✓ منتجات أصلية 100%</div>
-      <div class="trust-item">🚚 توصيل سريع</div>
+      <div class="trust-item">🚚 توصيل مجاني ≥ 300 DH</div>
       <div class="trust-item">💵 الدفع عند الاستلام</div>
     </section>
 
@@ -410,10 +427,21 @@
         <input id="customerPhone" class="phone-input" type="tel" inputmode="tel" placeholder="رقم الهاتف (مثال: 06XXXXXXXX)" required />
         <input id="customerNote" type="text" placeholder="العنوان (اختياري)" />
       </div>
+      <div id="shippingHint" class="shipping-hint">توصيل مجاني في مراكش، وابتداءً من 300 DH في جميع المدن.</div>
       <div id="checkoutMsg" class="msg-err"></div>
-      <div class="total-row">
-        <span>المجموع:</span>
-        <span id="cartTotal" class="total-val">0.00 DH</span>
+      <div class="summary-box">
+        <div class="summary-line">
+          <span>ثمن المنتجات:</span>
+          <span id="cartSubtotal" class="total-val">0.00 DH</span>
+        </div>
+        <div class="summary-line">
+          <span>التوصيل:</span>
+          <span id="cartShipping" class="total-val">0.00 DH</span>
+        </div>
+        <div class="total-row">
+          <span>المجموع النهائي:</span>
+          <span id="cartTotal" class="total-val">0.00 DH</span>
+        </div>
       </div>
       <button id="sendWaBtn" class="wa-btn" type="button">
         <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -433,6 +461,9 @@
     const HEADER_PROFILE_IMAGE = "https://pszcmqzlmwswmypbaxox.supabase.co/storage/v1/object/public/product-images/Violt%20profil.png";
     const CART_STORAGE_KEY = "violet_cart_v1";
 
+    const FREE_SHIPPING_THRESHOLD = 300;
+    const OTHER_CITIES_SHIPPING = 35;
+
     const MOROCCO_CITIES = [
       "أكادير", "أزيلال", "أصيلة", "الفنيدق", "القصر الكبير", "القنيطرة", "الخميسات", "الداخلة",
       "الراشيدية", "السمارة", "الصويرة", "العرائش", "العيون", "المحمدية", "الناظور", "آسفي",
@@ -440,7 +471,7 @@
       "تاونات", "تاوريرت", "تحناوت", "تزنيت", "تمارة", "تيفلت", "تينغير", "جرادة", "الجديدة",
       "الحاجب", "الحسيمة", "خريبكة", "خنيفرة", "دار بوعزة", "الدار البيضاء", "دمنات", "زايو",
       "سطات", "سلا", "سيدي بنور", "سيدي سليمان", "سيدي قاسم", "سيدي يحيى الغرب", "صفرو",
-      "طاطا", "طنجة", "طانطان", "عین حرودة", "فاس", "فقيه بن صالح", "فكيك", "كلميم", "كورنيش",
+      "طاطا", "طنجة", "طانطان", "عين حرودة", "فاس", "فقيه بن صالح", "فكيك", "كلميم",
       "مراكش", "مرتيل", "مكناس", "ميدلت", "ورززات", "وزان", "وجدة", "يوسفية"
     ].sort((a, b) => a.localeCompare(b, "ar"));
 
@@ -461,6 +492,7 @@
         const otherInput = document.getElementById("customerCityOther");
         otherInput.style.display = sel.value === "other" ? "block" : "none";
         if (sel.value !== "other") otherInput.value = "";
+        renderCart();
       });
     }
 
@@ -490,7 +522,10 @@
     const shareBackdrop = document.getElementById("shareBackdrop");
     const cartItemsEl = document.getElementById("cartItems");
     const cartCountEl = document.getElementById("cartCount");
+    const cartSubtotalEl = document.getElementById("cartSubtotal");
+    const cartShippingEl = document.getElementById("cartShipping");
     const cartTotalEl = document.getElementById("cartTotal");
+    const shippingHintEl = document.getElementById("shippingHint");
     const stickyBar = document.getElementById("stickyBar");
     const stickyTotalEl = document.getElementById("stickyTotal");
     const checkoutMsgEl = document.getElementById("checkoutMsg");
@@ -504,6 +539,20 @@
     }
 
     function getPrice(p) { return Number(p.price_mad ?? p.price ?? 0); }
+    function getSubtotal() { return cart.reduce((sum, i) => sum + i.price * i.qty, 0); }
+
+    function getSelectedCity() {
+      const citySelect = document.getElementById("customerCity").value;
+      if (citySelect === "other") return document.getElementById("customerCityOther").value.trim();
+      return citySelect;
+    }
+
+    function getShippingFee(subtotal, city) {
+      if (subtotal <= 0) return 0;
+      if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
+      if ((city || "").trim() === "مراكش") return 0;
+      return OTHER_CITIES_SHIPPING;
+    }
 
     function syncProductButtons() {
       const inCartIds = new Set(cart.map((i) => String(i.id)));
@@ -544,12 +593,17 @@
         return;
       }
 
-      productsGrid.innerHTML = list.map((p) => {
+      productsGrid.innerHTML = list.map((p, idx) => {
         const img = resolveImageUrl(p);
         const price = getPrice(p);
+        const isHot = Boolean(p.is_bestseller) || String(p.badge || "").toLowerCase() === "hot" || idx < 2;
         return `
           <article class="card">
             <div class="img-frame" onclick="openQuickView('${p.id}')">
+              <div class="badge-row">
+                <span class="badge badge-stock">متوفر</span>
+                ${isHot ? `<span class="badge badge-hot">الأكثر طلباً</span>` : ""}
+              </div>
               ${img ? `<img src="${img}" alt="${p.name || ""}" loading="lazy" />` : ""}
             </div>
             <div class="card-body">
@@ -601,8 +655,6 @@
       saveAndRenderCart();
     };
 
-    function getTotal() { return cart.reduce((sum, i) => sum + i.price * i.qty, 0); }
-
     function saveAndRenderCart() {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
       renderCart();
@@ -611,11 +663,28 @@
 
     function renderCart() {
       const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-      const total = getTotal();
+      const subtotal = getSubtotal();
+      const city = getSelectedCity();
+      const shipping = getShippingFee(subtotal, city);
+      const grandTotal = subtotal + shipping;
+
       cartCountEl.textContent = totalQty;
-      cartTotalEl.textContent = `${total.toFixed(2)} DH`;
-      stickyTotalEl.textContent = `${total.toFixed(2)} DH (${totalQty})`;
+      cartSubtotalEl.textContent = `${subtotal.toFixed(2)} DH`;
+      cartShippingEl.textContent = subtotal === 0 ? "0.00 DH" : (shipping === 0 ? "مجاني" : `${shipping.toFixed(2)} DH`);
+      cartTotalEl.textContent = `${grandTotal.toFixed(2)} DH`;
+      stickyTotalEl.textContent = `${grandTotal.toFixed(2)} DH (${totalQty})`;
       stickyBar.classList.toggle("show", totalQty > 0);
+
+      if (subtotal >= FREE_SHIPPING_THRESHOLD && subtotal > 0) {
+        shippingHintEl.textContent = "✓ مبروك! حصلت على توصيل مجاني في جميع المدن.";
+      } else if (city === "مراكش") {
+        shippingHintEl.textContent = "✓ توصيل مجاني داخل مراكش.";
+      } else {
+        const diff = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+        shippingHintEl.textContent = subtotal > 0
+          ? `أضف ${diff.toFixed(2)} DH للتوصيل المجاني (مراكش مجاني، باقي المدن 35 DH).`
+          : "توصيل مجاني في مراكش، وابتداءً من 300 DH في جميع المدن.";
+      }
 
       if (!cart.length) {
         cartItemsEl.innerHTML = "<p style='color:#675f7a;'>السلة فارغة حالياً.</p>";
@@ -636,7 +705,7 @@
       `).join("");
     }
 
-    function buildWhatsAppTableMessage(name, city, phone, note, orderItems, totalAmount) {
+    function buildWhatsAppTableMessage(name, city, phone, note, orderItems, subtotal, shipping, grandTotal) {
       const rows = orderItems.map((i) => {
         const productName = String(i.name || "").slice(0, 16).padEnd(16, " ");
         const qty = String(i.qty).padStart(2, " ").padEnd(3, " ");
@@ -648,7 +717,9 @@
         "-----------------+-----+--------",
         ...rows,
         "-----------------+-----+--------",
-        `المجموع: ${totalAmount.toFixed(2)} DH`
+        `المنتجات: ${subtotal.toFixed(2)} DH`,
+        `التوصيل: ${shipping === 0 ? "مجاني" : shipping.toFixed(2) + " DH"}`,
+        `المجموع: ${grandTotal.toFixed(2)} DH`
       ].join("\n");
 
       const lines = [
@@ -662,7 +733,7 @@
       return lines.join("\n");
     }
 
-    async function saveOrderToSupabase(name, city, phone, note, orderItems, totalAmount) {
+    async function saveOrderToSupabase(name, city, phone, note, orderItems, subtotal, shipping, grandTotal) {
       const itemsText = orderItems.map((i) => `${i.name} ×${i.qty}`).join("، ");
       const payload = {
         customer_name: name,
@@ -671,7 +742,9 @@
         note,
         items: orderItems,
         items_text: itemsText,
-        total_mad: Number(totalAmount.toFixed(2)),
+        subtotal_mad: Number(subtotal.toFixed(2)),
+        shipping_mad: Number(shipping.toFixed(2)),
+        total_mad: Number(grandTotal.toFixed(2)),
         status: "new"
       };
       const res = await fetch(`${API_BASE}/rest/v1/orders`, {
@@ -694,19 +767,20 @@
       checkoutMsgEl.textContent = "";
       if (!cart.length) { checkoutMsgEl.textContent = "أضف منتجاً واحداً على الأقل قبل الإرسال."; return; }
       const name = document.getElementById("customerName").value.trim();
-      const citySelect = document.getElementById("customerCity").value;
-      const city = citySelect === "other" ? document.getElementById("customerCityOther").value.trim() : citySelect;
+      const city = getSelectedCity();
       const phone = document.getElementById("customerPhone").value.trim();
       const note = document.getElementById("customerNote").value.trim();
       if (!name || !city || !phone) { checkoutMsgEl.textContent = "عفاك عمّر الاسم الكامل والمدينة ورقم الهاتف."; return; }
 
       const snapshotItems = cart.map((i) => ({ ...i }));
-      const snapshotTotal = getTotal();
+      const subtotal = getSubtotal();
+      const shipping = getShippingFee(subtotal, city);
+      const grandTotal = subtotal + shipping;
 
       const sendBtn = document.getElementById("sendWaBtn");
       sendBtn.disabled = true;
       try {
-        await saveOrderToSupabase(name, city, phone, note, snapshotItems, snapshotTotal);
+        await saveOrderToSupabase(name, city, phone, note, snapshotItems, subtotal, shipping, grandTotal);
       } catch (err) {
         checkoutMsgEl.textContent = `تنبيه: ما تسجلاتش فـ القاعدة (${err.message})، غنكمل للواتساب.`;
       } finally {
@@ -714,7 +788,7 @@
       }
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        buildWhatsAppTableMessage(name, city, phone, note, snapshotItems, snapshotTotal)
+        buildWhatsAppTableMessage(name, city, phone, note, snapshotItems, subtotal, shipping, grandTotal)
       )}`;
       window.open(url, "_blank", "noopener,noreferrer");
 
@@ -728,6 +802,8 @@
       document.getElementById("customerNote").value = "";
       cartBackdrop.classList.remove("open");
     });
+
+    document.getElementById("customerCityOther").addEventListener("input", renderCart);
 
     const shareUrl = window.location.href;
     const shareText = "اكتشف Catalogue Violet — منتجات أصلية 100% والدفع عند الاستلام:";
